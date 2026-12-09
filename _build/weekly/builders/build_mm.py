@@ -14,6 +14,8 @@ FIRST5 = 'https://canva.link/bhu6ll009tiusud'
 RELAX_V = 'https://marlithaw.github.io/CC-Teacher_Edition/resources/videos/relax.mp4'
 EXCITE_V = 'https://marlithaw.github.io/CC-Teacher_Edition/resources/videos/excite.mp4'
 F5_EXCITE = 'https://canva.link/jvexkr9edw021uy'
+# Winter break party opener: replaces the First 5 button on Welcome slides in winter weeks (through break).
+PARTY = {'k2': 'https://drive.google.com/file/d/19p4pHoHJX9t8dA1J5eAGDzJqCLDej6Dz/view', '35': 'https://drive.google.com/file/d/19p4pHoHJX9t8dA1J5eAGDzJqCLDej6Dz/view', '68': 'https://drive.google.com/file/d/13r1EoYmW6A2F3gKQwYBTA36WD-4lfKMf/view'}
 
 e = lambda s: html.escape(s, quote=False)
 a = lambda s: html.escape(s, quote=True)
@@ -80,7 +82,7 @@ def notes_for(day, band):
     vt, vc = X['video'][1], X['video'][2]
     w = X['watch'][0]
     out = []
-    out.append(('Welcome · ready screen', f'Say: “Good morning. {D["welcome"][0]} Today’s focus is {title}.” Use the usual greeting. The recurring First 5 video may play before the timed meeting. {D["ground"]}'))
+    out.append(('Welcome · ready screen', f'Say: “Good morning. {D["welcome"][0]} Today’s focus is {title}.” Use the usual greeting. {"Play the winter break party video as the opener before the timed meeting." if WIN else "The recurring First 5 video may play before the timed meeting."} {D["ground"]}'))
     out.append(('Regulate · 2:00', f'Say: “Let’s get our bodies ready to learn together. Breathe in slowly. Breathe out slowly.” Model three comfortable breaths. Students may breathe, look at the slide, or rest their hands; no one has to close their eyes. Then read the third card aloud: “{D["reg3"][0]}.” Keep individual supports such as fidgets, seats, and visual schedules available as usual.'))
     rep = 'Have students repeat each label with a hand motion.' if band == 'k2' else 'Ask students to read the goal with you.'
     out.append(('Orient · 2:00', f'Say: “Today’s goal: {X["target"][0]}” Point to each picture and read its label. {rep} Check for understanding with an equity stick: “{n1}, which picture shows something you could do today?” Accept pointing. Say: “Yes. We will practice that right now.”'))
@@ -104,7 +106,7 @@ def lesson(day, band):
     S = []
     # 1 Welcome
     body = (f'<h1>{e(title_en)}{es(title_es)}</h1><p class="lede">{e(D["welcome"][0])}{es(D["welcome"][1])}</p>'
-            f'<div class="titlerow">{img(D["hero"], "hero-img icon")}<a class="vid" target="_blank" rel="noopener" href="{FIRST5}">▶ Watch the First 5</a></div>')
+            f'<div class="titlerow">{img(D["hero"], "hero-img icon")}' + (f'<a class="vid" target="_blank" rel="noopener" href="{PARTY[band]}">▶ Winter Break Party</a>' if WIN else f'<a class="vid" target="_blank" rel="noopener" href="{FIRST5}">▶ Watch the First 5</a>') + '</div>')
     S.append(slide('red', band, f'Welcome: {title_en}', f'{title_en}. {D["welcome"][0]}', f'{title_es}. {D["welcome"][1]}', eb('Welcome · ready screen'), body, day, 1))
     # 2 Regulate
     r3 = D['reg3']
