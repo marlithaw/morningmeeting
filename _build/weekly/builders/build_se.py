@@ -178,8 +178,20 @@ def deck(band):
     wyr = art2.svg(ARTM.WYR(band), label=WYR_LAB[band], cls='w5art')
     t = S4[('thu', 'do')]; t = set_w3art(set_copy(set_data(set_ixl(set_theme(set_dn(t, 'thu')), 'thu'), *do), *do), wyr); out.append(t)
     t = S4[('thu', 'reveal')]; t = add_bar(set_w3art(set_copy(set_data(set_dn(t, 'thu'), *rev), *rev), wyr), 'thu', band); out.append(t)
-    out.append(handoff(S4[('thu', 'handoff')], 'thu', band))
-    # Friday Wonder (week 3 format) then Cypher (week 4)
+    if 'thu' in MM:
+        out.append(handoff(S4[('thu', 'handoff')], 'thu', band))
+    else:  # short week: Cypher moves to Thursday, the last school day
+        out.append(cypher_today(S4[('fri', 'handoff')], 'thu'))
+    if 'fri' in SDAYS:
+        out.extend(friday(S3, S4, band))
+    return finish(s4, band, out)
+
+def cypher_today(t, day):
+    t = t.replace('data-day="fri"', f'data-day="{day}"', 1)
+    return re.sub(r'<p class="eyebrow">[^<]*</p>', f'<p class="eyebrow">{SHORT[day][0]} / {SHORT[day][1]}</p>', t, count=1)
+
+def friday(S3, S4, band):
+    out = []
     do, rev = FRI[band]
     rip = art2.svg(art2.hollers() if band in ('k1', '23') else art2.cypher(), label=('Students cheer under bunting at Hallway Hollers.' if band in ('k1', '23') else 'Students stand in a Friday Cypher circle, hyping the student on the mic.'), cls='w5art')
     t = S3[('fri', 'do')]; t = set_art(set_copy(set_data(set_ixl(set_theme(set_dn(t, 'fri')), 'fri'), *do), *do), rip)
@@ -192,6 +204,9 @@ def deck(band):
     out.append(fri_badge(t))
     t = S3[('fri', 'reveal')]; t = add_bar(set_art(set_copy(set_data(set_dn(t, 'fri'), *rev), *rev), rip), 'fri', band); out.append(fri_badge(t))
     out.append(S4[('fri', 'handoff')])
+    return out
+
+def finish(s4, band, out):
     # assemble
     first = s4.find('<section class="slide'); last = s4.rfind('</section>') + len('</section>')
     head, tail = s4[:first], s4[last:]
@@ -201,6 +216,12 @@ def deck(band):
     head = re.sub(r'<title>[^<]*</title>', f'<title>Morning Spark · Week {SE_WEEK} · {RANGE} · {SBL[band]}</title>', head)
     head = head.replace('aria-label="Friday, October 30" data-jump="fri"', f'aria-label="{FRI_LABEL}" data-jump="fri"')
     tail = tail.replace('aria-label="Friday, October 30" class="dchip"', f'aria-label="{FRI_LABEL}" class="dchip"')
+    if 'fri' not in SDAYS:
+        head, k = re.subn(r'<button aria-label="[^"]*" data-jump="fri">Fri</button>', '', head); assert k == 1, 'Spark Friday jump button not found'
+        tail, k = re.subn(r'<button aria-label="[^"]*" class="dchip" data-go="fri">.*?</button>', '', tail, flags=re.S); assert k == 1, 'Spark Friday chip not found'
+        tail = tail.replace("const DAYS = ['mon','tue','wed','thu','fri'];", 'const DAYS = ' + json.dumps(SDAYS).replace('"', "'").replace(' ', '') + ';')
+        tail = tail.replace("let day = DAYS[Math.min(Math.max(new Date().getDay(),1),5)-1] || 'mon';", "let day = DAYS[Math.min(Math.max(new Date().getDay(),1),DAYS.length)-1] || 'mon';")
+        assert "'thu','fri']" not in tail, 'Spark DAYS not shortened'
     # IXL pin
     snap = {'math': {}, 'ela': {}}
     for subj in ('math', 'ela'):
@@ -240,6 +261,11 @@ def ember(band):
     s = s.replace('.r .en{font-size:20px;line-height:1.1}', '.r .en{font-size:20px;line-height:1.1}.r .es{line-height:1.15}.rules{grid-template-columns:.8fr 1.4fr 1fr}', 1)
     if band == '23':  # the longest 2-3 reflection question needs a little less type to clear the panel
         s = s.replace('.rules{grid-template-columns:.8fr 1.4fr 1fr}', '.rules{grid-template-columns:.8fr 1.4fr 1fr}.p2{gap:10px}.pq .en{font-size:27px}', 1)
+    if 'fri' not in SDAYS:
+        s, k = re.subn(r'<button aria-label="Friday" class="dchip" data-d="fri">Fri</button>', '', s); assert k == 1, 'Ember Friday chip not found'
+        s = s.replace("const DAYS=['mon','tue','wed','thu','fri'];", 'const DAYS=' + json.dumps(SDAYS).replace('"', "'").replace(' ', '') + ';')
+        s = s.replace("let day=DAYS[Math.min(Math.max(new Date().getDay(),1),5)-1];", "let day=DAYS[Math.min(Math.max(new Date().getDay(),1),DAYS.length)-1];")
+        assert "'thu','fri']" not in s and 'DAYS.length)-1]' in s, 'Ember days not shortened'
     if WIN: s = s.replace('</head>', winter.EMBER_CSS + '</head>', 1)
     open(f'{OUT}/ember-{band}.html', 'w').write(s)
 
