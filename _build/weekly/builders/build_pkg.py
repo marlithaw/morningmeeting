@@ -100,12 +100,14 @@ def spark_task(band, d):
     if d == 'thu': return THU[band][0]
     return FRI[band][0][0]
 def spark_key(band, d):
-    return {'mon': MON_REV, 'tue': TUE_REV, 'wed': WED_REV}.get(d, {}).get(band, (THU_REV[band] if d == 'thu' else FRI[band][1]))[0]
+    if d == 'thu': return THU_REV[band][0]
+    if d == 'fri': return FRI[band][1][0]
+    return {'mon': MON_REV, 'tue': TUE_REV, 'wed': WED_REV}[d][band][0]
 def keyrow(band, d):
-    return {'mon': MON_KEY, 'tue': TUE_KEY, 'wed': WED_KEY, 'thu': THU_KEY, 'fri': FRI_KEY}[d][band]
+    return {'mon': MON_KEY, 'tue': TUE_KEY, 'wed': WED_KEY, 'thu': THU_KEY, 'fri': globals().get('FRI_KEY')}[d][band]
 
 def mm_links(band, d):
-    if d == 'fri': return '<p><strong>Then:</strong> Time for Friday Cypher.</p>'
+    if d not in MM: return '<p><strong>Then:</strong> Time for Friday Cypher' + ('' if d == 'fri' else ' (moved to today)') + '.</p>'
     n, en, _ = MM[d]
     if band == '23':
         return f'<p><strong>Then Morning Meeting:</strong> <a href="{MMREL}/lesson-{n}-k2.html">Grade 2: K–2 · {e(en)}</a><br/><a href="{MMREL}/lesson-{n}-35.html">Grade 3: 3–5 · {e(en)}</a></p>'

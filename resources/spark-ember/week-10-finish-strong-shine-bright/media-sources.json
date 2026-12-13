@@ -1,0 +1,108 @@
+{
+ "videos": {
+  "elmocalmsdown": [
+   "_g3BKyJcwI8",
+   "Elmo Calms Down!",
+   "Sesame Street"
+  ],
+  "snowflakebreat": [
+   "YiIA1_lmoN4",
+   "Snowflake Breathing",
+   "Calm Classroom"
+  ],
+  "snowysensation": [
+   "zkm2lFVVlqE",
+   "Snowy Sensations! Calm Mindfulness for Kids",
+   "The Mindfulness Teacher"
+  ],
+  "friendlywishes": [
+   "HtYIQiXyrsE",
+   "Friendly Wishes",
+   "Cosmic Kids Peace Out"
+  ],
+  "bringitdown": [
+   "14D26KNlCOY",
+   "Bring It Down",
+   "GoNoodle Flow"
+  ],
+  "rainbowbreath": [
+   "O29e4rRMrV4",
+   "Rainbow Breath",
+   "GoNoodle Flow"
+  ],
+  "bubblebreath": [
+   "nCJv6zFxtQk",
+   "Bubble Breath",
+   "GoNoodle"
+  ],
+  "learnhowtofind": [
+   "bYlRFIzl4WA",
+   "Learn How to Find Peace",
+   "GoNoodle Flow"
+  ],
+  "theicantmonste": [
+   "jzYtNWjQiK0",
+   "The ‘I Can’t’ Monster",
+   "Cosmic Kids Zen Den"
+  ],
+  "treasurebox": [
+   "Id6PeFfAmeM",
+   "Treasure Box",
+   "Cosmic Kids Peace Out"
+  ],
+  "trainyourmindw": [
+   "q7rzz9asT7Q",
+   "Train Your Mind with LeBron James",
+   "Calm"
+  ],
+  "breathingtechn": [
+   "GY7QJaHOnYA",
+   "Breathing Technique for Anxiety and Focus: Practice Extended Exhale with Dora Kamau",
+   "Headspace"
+  ],
+  "donothingwithl": [
+   "LwgnzCLy8Mk",
+   "Do Nothing with LeBron James",
+   "Calm"
+  ],
+  "remembertheblu": [
+   "56c1uL_O8Jk",
+   "Remember the Blue Sky",
+   "Headspace"
+  ]
+ },
+ "daily_sequence": {
+  "k1": [
+   "elmocalmsdown",
+   "snowflakebreat",
+   "snowysensation",
+   "friendlywishes"
+  ],
+  "23": [
+   "bringitdown",
+   "rainbowbreath",
+   "bubblebreath",
+   "learnhowtofind"
+  ],
+  "45": [
+   "theicantmonste",
+   "bringitdown",
+   "snowflakebreat",
+   "treasurebox"
+  ],
+  "68": [
+   "trainyourmindw",
+   "breathingtechn",
+   "donothingwithl",
+   "remembertheblu"
+  ]
+ },
+ "school_days": [
+  "mon",
+  "tue",
+  "wed",
+  "thu"
+ ],
+ "photo_credits": [],
+ "review_note": "Every Ember video this week is a calming favorite from earlier weeks, chosen for rest before break, and each one is credited to its channel. Two clips appear in two bands on different days. School days are Monday through Thursday; there is no school for students on Friday, December 18."
+}

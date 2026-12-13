@@ -457,7 +457,10 @@ def check_se(n, hub):
     spark_tab = section(tab(hub, 'morning-spark'), 'spark-week%d-title' % n) or ''
     if not spark_tab and (folder / 'index.html').exists():
         spark_tab = read(folder / 'index.html')  # hub not edited yet: use the package page's Spark glance table
-    week_days = [k for k, name in zip(DAY_KEYS, DAY_NAMES) if '%s ' % name in text(first_table(spark_tab[spark_tab.find('<table'):]) if '<table' in spark_tab else '')]
+    # School days come from the glance table's row headers ("Thursday December 17"), not from body text such as "Time for Friday Cypher".
+    _heads = [text(m.group(2)) for r in rows(first_table(spark_tab[spark_tab.find('<table'):]) if '<table' in spark_tab else '')
+              for m in [re.search(r'<(th|td)[^>]*>(.*?)</\1>', r, re.S)] if m]
+    week_days = [k for k, name in zip(DAY_KEYS, DAY_NAMES) if any(h.startswith(name) for h in _heads)]
     for b in SE_BANDS:
         p = folder / ('morning-spark-%s.html' % b)
         if not p.exists():
