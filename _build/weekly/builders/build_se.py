@@ -131,7 +131,7 @@ def handoff(t, day, band):
     else:
         mb = {'k1': 'k2', '45': '35', '68': '68'}[band]
         btn = f'<a class="mmbtn" href="{MMREL}/lesson-{n}-{mb}.html">▶ { {"k2": "K–2", "35": "3–5", "68": "6–8"}[mb]}</a>'
-    if band in ('k1', '23'):  # K-2 classes can teach the day-matched Lee & Tee topic instead
+    if band in ('k1', '23') and n in LEETEE:  # K-2 classes can teach the day-matched Lee & Tee topic instead
         slug, title = LEETEE[n]
         who = 'K–2' if band == 'k1' else 'Grade 2'
         btn += (f'</span><span class="mmbtns mmalt"><span class="mmor">Or for {who} · Lee &amp; Tee option</span>'
@@ -147,6 +147,36 @@ FRI_BADGE = ('<div class="badge"><svg aria-label="Friday Wonder" height="64" rol
 def fri_badge(t):
     return re.sub(r'<div class="badge"><svg aria-label="Would You Rather".*?</svg></div>', FRI_BADGE, t, count=1, flags=re.S)
 
+
+# ---------- Winter Creation Days (Week 18 / Spark Week 10) ----------
+CR = globals().get('CRAFT', False)
+PHOTO_VB = '0 100 1600 1000'
+def photo_svg(vb, label, cls='w5art'):
+    c = f' class="{cls}"' if cls else ''
+    return (f'<svg{c} xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="{a(label)}">'
+            f'<image href="shared/{PHOTO}" x="0" y="0" width="1600" height="1200"/></svg>')
+WYR_ICONS = {'k1': ('star', 'friends'), '23': ('star', 'friends'), '45': ('star', 'friends'), '68': ('star', 'friends')}
+WYR_TXT = {'k1': (('Show my creation', 'Mostrar mi creación'), ('Cheer for a friend', 'Aplaudir a un amigo')),
+           '23': (('Show off what I made', 'Mostrar lo que hice'), ('Cheer for a classmate', 'Aplaudir a un compañero')),
+           '45': (('Win the contest', 'Ganar el concurso'), ('Everyone builds a part', 'Todos construyen una parte')),
+           '68': (('Win: one person’s design', 'Ganar: diseño de una persona'), ('Second: whole-class build', 'Segundo: toda la clase construye'))}
+def wyr_svg(band, cls='w5art'):
+    out = ''
+    for k, (x, ic, txt, fill) in enumerate([(30, WYR_ICONS[band][0], WYR_TXT[band][0], '#FFF6DA'), (470, WYR_ICONS[band][1], WYR_TXT[band][1], '#E4F1FB')]):
+        icon = icon100(ic).replace('<svg ', f'<svg x="{x+120}" y="120" width="160" height="160" ', 1)
+        out += (f'<rect x="{x}" y="30" width="400" height="500" rx="28" fill="{fill}" stroke="#232323" stroke-width="6"/>'
+                f'<circle cx="{x+60}" cy="90" r="38" fill="#E21C24"/><text x="{x+60}" y="106" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="46" fill="#fff">{"AB"[k]}</text>'
+                + icon +
+                f'<text x="{x+200}" y="350" text-anchor="middle" font-family="Mulish, Arial, sans-serif" font-weight="800" font-size="30" fill="#232323">{e(txt[0])}</text>'
+                f'<text x="{x+200}" y="396" text-anchor="middle" font-family="Mulish, Arial, sans-serif" font-size="24" fill="#4a4a4a">{e(txt[1])}</text>')
+    c = f' class="{cls}"' if cls else ''
+    return f'<svg{c} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-label="{a(WYR_LAB[band])}"><rect width="900" height="560" fill="#f2e7cc"/>{out}</svg>'
+def craft_do(t, day, band):
+    en, es_ = (CRAFT_FRAME_K1 if band == 'k1' else CRAFT_FRAME)[day]
+    t = set_frame(t, en, es_)
+    t = t.replace('<div class="ixk">Finished? · ¿Terminaste?</div>', '<div class="ixk">Early finisher? · ¿Terminaste antes?</div>')
+    return t
+
 def deck(band):
     s4, S4 = secs(f'{W4}/morning-spark-{band}.html')
     _, S3 = secs(f'{W3}/morning-spark-{band}.html')
@@ -158,25 +188,33 @@ def deck(band):
     out.append(add_bar(t, 'mon', band))
     out.append(handoff(S4[('mon', 'handoff')], 'mon', band))
     # Tuesday Picture of the Day
-    pic = art2.svg(ARTM.TUE[band](), label=TUE_LAB[band], cls='w5art')
+    pic = photo_svg(PHOTO_VB, TUE_LAB[band]) if CR else art2.svg(ARTM.TUE[band](), label=TUE_LAB[band], cls='w5art')
     en, es = TUE_DO[band]
-    t = S4[('tue', 'do')]; t = set_art(set_copy(set_data(set_ixl(set_theme(set_dn(t, 'tue')), 'tue'), en, es), en, es), pic); out.append(t)
+    t = S4[('tue', 'do')]; t = set_art(set_copy(set_data(set_ixl(set_theme(set_dn(t, 'tue')), 'tue'), en, es), en, es), pic)
+    if CR: t = craft_do(t, 'tue', band)
+    out.append(t)
     en, es = TUE_REV[band]
     t = S4[('tue', 'reveal')]; t = add_bar(set_art(set_copy(set_data(set_dn(t, 'tue'), en, es), en, es), pic), 'tue', band); out.append(t)
     out.append(handoff(S4[('tue', 'handoff')], 'tue', band))
     # Wednesday zoom
     hall = SCENE[band]()
     lab = SCENE_LAB[band]
-    zsvg = lambda: f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{WED_FROM[band]}" role="img" aria-label="{a(lab)}">{hall}</svg>'
+    zsvg = (lambda: photo_svg(WED_FROM[band], lab, cls='')) if CR else (lambda: f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{WED_FROM[band]}" role="img" aria-label="{a(lab)}">{hall}</svg>')
     en, es = WED_DO[band]
-    t = S4[('wed', 'do')]; t = set_zoom(set_copy(set_data(set_ixl(set_theme(set_dn(t, 'wed')), 'wed'), en, es), en, es), WED_FROM[band], zsvg()); out.append(t)
+    t = S4[('wed', 'do')]; t = set_zoom(set_copy(set_data(set_ixl(set_theme(set_dn(t, 'wed')), 'wed'), en, es), en, es), WED_FROM[band], zsvg())
+    if CR: t = craft_do(t.replace('data-to="0 0 900 560"', f'data-to="{PHOTO_VB}"'), 'wed', band)
+    out.append(t)
     en, es = WED_REV[band]
-    t = S4[('wed', 'reveal')]; t = add_bar(set_zoom(set_copy(set_data(set_dn(t, 'wed'), en, es), en, es), WED_FROM[band], zsvg()), 'wed', band); out.append(t)
+    t = S4[('wed', 'reveal')]; t = add_bar(set_zoom(set_copy(set_data(set_dn(t, 'wed'), en, es), en, es), WED_FROM[band], zsvg()), 'wed', band)
+    if CR: t = t.replace('data-to="0 0 900 560"', f'data-to="{PHOTO_VB}"')
+    out.append(t)
     out.append(handoff(S4[('wed', 'handoff')], 'wed', band))
     # Thursday WYR
     do, rev = THU[band], THU_REV[band]
-    wyr = art2.svg(ARTM.WYR(band), label=WYR_LAB[band], cls='w5art')
-    t = S4[('thu', 'do')]; t = set_w3art(set_copy(set_data(set_ixl(set_theme(set_dn(t, 'thu')), 'thu'), *do), *do), wyr); out.append(t)
+    wyr = wyr_svg(band) if CR else art2.svg(ARTM.WYR(band), label=WYR_LAB[band], cls='w5art')
+    t = S4[('thu', 'do')]; t = set_w3art(set_copy(set_data(set_ixl(set_theme(set_dn(t, 'thu')), 'thu'), *do), *do), wyr)
+    if CR: t = craft_do(t, 'thu', band)
+    out.append(t)
     t = S4[('thu', 'reveal')]; t = add_bar(set_w3art(set_copy(set_data(set_dn(t, 'thu'), *rev), *rev), wyr), 'thu', band); out.append(t)
     if 'thu' in MM:
         out.append(handoff(S4[('thu', 'handoff')], 'thu', band))
@@ -273,6 +311,7 @@ if __name__ == '__main__':
     if os.path.exists(OUT): shutil.rmtree(OUT)
     os.makedirs(OUT)
     shutil.copytree(f'{W4}/shared', f'{OUT}/shared')
+    if CR: shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'media', PHOTO), f'{OUT}/shared/{PHOTO}')
     snap = None
     for b in SBANDS:
         snap = deck(b); ember(b)
