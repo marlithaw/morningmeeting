@@ -9,6 +9,7 @@ import winter
 from build_se import ARTM, WIN
 from build_se import SCENE
 from build_se import OUT, W4, icon100, MMREL
+from build_se import CR, photo_svg, wyr_svg, PHOTO_VB
 e = lambda s: html.escape(s, quote=False)
 
 FOOT = f'Week {SE_WEEK} | {THEME[0]} | {RANGE}, 2026'
@@ -62,7 +63,10 @@ def student_pages(band):
         if d == 'mon':
             body = checkin(band)
         else:
-            if d == 'tue': q = TUE_DO[band]; vis = f'<div class="art"><svg viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg">{ARTM.TUE[band]()}</svg></div>'
+            if d == 'tue' and CR: q = TUE_DO[band]; vis = f'<div class="art">{photo_svg(PHOTO_VB, TUE_LAB[band], cls="")}</div>'
+            elif d == 'wed' and CR: q = WED_DO[band]; vis = f'<div class="art">{photo_svg(WED_FROM[band], SCENE_LAB[band], cls="")}</div>'
+            elif d == 'thu' and CR: q = THU[band]; vis = f'<div class="art">{wyr_svg(band, cls="")}</div><p class="opt" style="text-align:center"><b>Circle one: A or B · Encierra: A o B</b></p>'
+            elif d == 'tue': q = TUE_DO[band]; vis = f'<div class="art"><svg viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg">{ARTM.TUE[band]()}</svg></div>'
             elif d == 'wed': q = WED_DO[band]; vis = f'<div class="art"><svg viewBox="{WED_FROM[band]}" xmlns="http://www.w3.org/2000/svg"><rect width="900" height="560" fill="#f2e7cc"/>{SCENE[band]()}</svg></div>'
             elif d == 'thu':
                 q = THU[band]

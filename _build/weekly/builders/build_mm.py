@@ -30,6 +30,8 @@ def setup():
             shutil.copy(f'{src}/assets/{f}', f'{OUT}/assets/{f}')
     for k, v in ICONS.items():
         open(f'{OUT}/assets/{k}.svg', 'w').write(v)
+    if globals().get('CRAFT_DAYS'):
+        shutil.copy(os.path.join(os.path.dirname(__file__), 'media', 'door-example.jpg'), f'{OUT}/assets/door-example.jpg')
 
 L12 = open(f'{T12}/lesson-1-35.html').read().split('\n')
 HEAD = '\n'.join(L12[:167]) + '\n</style>'
@@ -165,6 +167,148 @@ def lesson(day, band):
            + HEAD + (winter.DECK_CSS if WIN else '') + '\n<body>' + hud + '<main class="deck">' + ''.join(S) + '</main><aside class="notes" id="notes" aria-label="Teacher notes">' + notes + '</aside>' + TAIL)
     open(f'{OUT}/lesson-{lnum}-{band}.html', 'w').write(doc)
 
+
+# ---------- Winter Creation Days (craft lessons) ----------
+CRAFTCSS = ('<style>.optgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(16px,2.6vw,40px);align-items:start;margin-top:clamp(8px,1vw,14px)}'
+            '.optkey{display:inline-block;align-self:flex-start;width:fit-content;background:var(--mb-yellow);color:var(--ink);font-family:var(--font-cond);font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:40px;padding:.2em .9em;font-size:clamp(14px,1.5vw,22px);margin-bottom:.3em}'
+            '.vlist{display:flex;flex-direction:column;gap:clamp(8px,1.2vw,16px)}.vlist .vidcard{margin-top:0}'
+            '.doorphoto{width:100%;max-height:52vh;object-fit:cover;border-radius:16px;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}'
+            '.mats{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.mats span{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);color:var(--ink);border-radius:30px;padding:6px 14px 6px 8px;font-weight:700;font-size:clamp(13px,1.3vw,19px)}'
+            '.mats img{width:34px;height:34px}.mats small{font-weight:400;opacity:.8}'
+            '.crews{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.crews div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;font-weight:700;font-size:clamp(14px,1.4vw,21px)}'
+            '.optgrid .hero-img{width:clamp(90px,11vw,160px);height:clamp(90px,11vw,160px)}.vlab{font-family:var(--font-cond);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:clamp(13px,1.3vw,18px);opacity:.75;margin-bottom:4px}'
+            '.crews img{width:40px;height:40px;flex:none}.crews small{display:block;font-weight:400;opacity:.85}'
+            '.chall{font-family:var(--font-cond);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(16px,1.9vw,27px);margin-top:10px}</style>')
+
+def vurl(vid):
+    if vid == 'VI9-cXWF3tE':
+        return f'https://www.youtube.com/embed/{vid}?rel=0&cc_load_policy=1'
+    return f'https://www.youtube.com/embed/{vid}?rel=0&cc_load_policy=1&loop=1&playlist={vid}'
+
+def mats(lst):
+    return '<div class="mats">' + ''.join(f'<span>{img(i)}{e(en)}<small lang="es">&nbsp;· {e(s)}</small></span>' for i, en, s in lst) + '</div>'
+
+def option_slide(day, band, n, O, X, eb):
+    D = DAYINFO[day]
+    t = O['title']; lh = X['look_h']
+    head = f'<span class="optkey">{e(O["key"])} · {e(O["key_es"])}</span><h2>{e(t[0])}{es(t[1])}</h2>'
+    if O.get('photo'):
+        ch = O['challenge']
+        left = f'<img class="doorphoto" src="assets/{PHOTO}" alt="{a(PHOTO_ALT)}"><p class="chall">{e(ch[0])}{es(ch[1])}</p>'
+        right = ('<div class="crews">' + ''.join(f'<div>{img(i)}<span>{e(en)}<small lang="es">{e(s)}</small></span></div>' for i, en, s in O['crews']) + '</div>'
+                 f'<p class="lede" style="margin-top:12px">{e(O["where"][0])}{es(O["where"][1])}</p>' + mats(O['mats']))
+        en = f'{O["key"]}. {t[0]}. {ch[0]} ' + ' '.join(c[1] + '.' for c in O['crews']) + f' {O["where"][0]}'
+        es_ = f'{O["key_es"]}. {t[1]}. {ch[1]} ' + ' '.join(c[2] + '.' for c in O['crews']) + f' {O["where"][1]}'
+    else:
+        left = f'<div class="titlerow">{img(O["icon"], "hero-img icon")}</div><p class="lede">{e(O["where"][0])}{es(O["where"][1])}</p>' + mats(O['mats'])
+        right = (f'<div class="vlab">{e(lh[0])} · <span lang="es">{e(lh[1])}</span></div><div class="vlist">' + ''.join(
+            f'<div class="vidcard"><a class="vid" target="_blank" rel="noopener" href="{vurl(v[0])}"><span class="pl"></span>{e(v[1])}</a><span class="vsrc" lang="es">{e(v[2])} · captions on</span></div>' for v in O['videos']) + '</div>')
+        en = f'{O["key"]}. {t[0]}. {O["where"][0]} {lh[0]}.'
+        es_ = f'{O["key_es"]}. {t[1]}. {O["where"][1]} {lh[1]}.'
+    body = head + f'<div class="optgrid"><div>{left}</div><div>{right}</div></div>'
+    return slide('look', band, f'Connect · Look: {O["key"]}, {t[0]}', en, es_, eb(f'Connect · Look · 2:00 · {O["key"]}'), body, day, n)
+
+def craft_lesson(day, band):
+    D = DAYINFO[day]; X = L[(day, band)]
+    lnum, dlabel, _ = DAYS[day - 1]
+    title_en, title_es = D['title']
+    eb = lambda ph: f'Week {WEEK} · {dlabel} · {ph}'
+    S = []; n = 1
+    body = (f'<h1>{e(title_en)}{es(title_es)}</h1><p class="lede">{e(D["welcome"][0])}{es(D["welcome"][1])}</p>'
+            f'<div class="titlerow">{img(D["hero"], "hero-img icon")}' + (f'<a class="vid" target="_blank" rel="noopener" href="{PARTY[band]}">▶ Winter Break Party</a>' if WIN else '') + '</div>')
+    S.append(slide('red', band, f'Welcome: {title_en}', f'{title_en}. {D["welcome"][0]}', f'{title_es}. {D["welcome"][1]}', eb('Welcome · ready screen'), body, day, n)); n += 1
+    r3 = D['reg3']
+    body = '<h2>Breathe and Settle' + es('Respira y cálmate') + '</h2>' + items([('lungs', 'Breathe in', 'Inhala'), ('lungs', 'Breathe out', 'Exhala'), ('heart', r3[0], r3[1])])
+    S.append(slide('', band, 'Regulate: Breathe and Settle', f'Breathe and settle. Breathe in slowly. Breathe out slowly. {r3[0]}.', f'Respira y cálmate. Inhala despacio. Exhala despacio. {r3[1]}.', eb('Regulate · 1:00'), body, day, n)); n += 1
+    t = X['target']; oi = X['oitems']
+    body = f'<h2>{e(t[0])}{es(t[1])}</h2>' + items(oi)
+    S.append(slide('dark', band, f'Orient: {t[0]}', t[0] + ' ' + ' '.join(x[1] + '.' for x in oi), t[1] + ' ' + ' '.join(x[2] + '.' for x in oi), eb('Orient · 1:00'), body, day, n)); n += 1
+    for O in X['options']:
+        S.append(option_slide(day, band, n, O, X, eb)); n += 1
+    jh, jl = X['jobs_h'], X['jobs_line']
+    body = f'<h2>{e(jh[0])}{es(jh[1])}</h2>' + items(X['jobs']) + f'<p class="callout">{e(jl[0])}{es(jl[1])}</p>'
+    S.append(slide('', band, f'Connect · Share: {jh[0]}', f'{jh[0]}. ' + ' '.join(j[1] + '.' for j in X['jobs']) + f' {jl[0]}', f'{jh[1]}. ' + ' '.join(j[2] + '.' for j in X['jobs']) + f' {jl[1]}', eb('Connect · Share · 1:00'), body, day, n)); n += 1
+    st = X['steps']; bh = X['build_h']
+    stepsh = '<div class="steps">' + ''.join(f'<div class="step"><span class="n">{i+1}</span>{img(s[0])}<span class="sl">{e(s[1])}</span><span class="ss" lang="es">{e(s[2])}</span></div>' for i, s in enumerate(st)) + '</div>'
+    sheet = ''
+    if day == 2 and band != 'k2':
+        sheet = f'<div class="wsbar"><b>Design Plan · Plan de diseño</b><span>{BANDLABEL[band]} toolkit · sketch first, then build · dibuja primero, luego construye</span></div>'
+    body = f'<h2>{e(bh[0])}{es(bh[1])}</h2>' + sheet + stepsh
+    S.append(slide('yellow', band, f'Practice: {bh[0]}', f'{bh[0]}. ' + ' '.join(s[1] for s in st), f'{bh[1]}. ' + ' '.join(s[2] for s in st), eb('Practice · Build · 7:00'), body, day, n)); n += 1
+    ch, sh = X['close_h'], X['share']
+    body = (f'<h2>{e(ch[0])}{es(ch[1])}</h2>' + items(X['close']) +
+            f'<div class="frame"><div class="flab">Share · Comparte</div><div class="stem">{e(sh[0])}{es(sh[1])}</div></div>')
+    S.append(slide('dark', band, f'Commit: {ch[0]}', f'{ch[0]}. ' + ' '.join(c[1] + '.' for c in X['close']) + f' {sh[0]}', f'{ch[1]}. ' + ' '.join(c[2] + '.' for c in X['close']) + f' {sh[1]}', eb('Commit · Clean up and share · 2:00'), body, day, n)); n += 1
+    th, tp = X['trans_h'], X['trans']
+    body = f'<h2>{e(th[0])}{es(th[1])}</h2><p class="large-prompt">{e(tp[0])}{es(tp[1])}</p><div class="titlerow">{img(X["trans_icon"], "hero-img icon")}</div>'
+    S.append(slide('red', band, f'Transition: {th[0]}', f'{th[0]}. {tp[0]}', f'{th[1]}. {tp[1]}', eb('Transition · 1:00'), body, day, n))
+    notes = ''.join(f'<div class="note-block"><h3>{e(h)}</h3><p class="script">{e(t)}</p></div>' for h, t in craft_notes(day, band))
+    hud = (f'<nav class="hud" aria-label="Presentation controls"><a href="index.html">Week hub</a><a href="printables-{band}.html#day-{lnum}">Toolkit</a>'
+           f'<a href="teacher-guide.html#day-{lnum}-{band}">Guide</a><button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button>'
+           '<button id="nbtn" aria-controls="notes" aria-expanded="false">Notes (N)</button><span class="cnt" id="cnt" aria-live="polite"></span></nav>')
+    doc = (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Week {WEEK} · {e(title_en)} · {BANDLABEL[band]}</title>'
+           + HEAD + (winter.DECK_CSS if WIN else '') + CRAFTCSS + '\n<body>' + hud + '<main class="deck">' + ''.join(S) + '</main><aside class="notes" id="notes" aria-label="Teacher notes">' + notes + '</aside>' + TAIL)
+    open(f'{OUT}/lesson-{lnum}-{band}.html', 'w').write(doc)
+
+def craft_notes(day, band):
+    D = DAYINFO[day]; X = L[(day, band)]; n1, n2, n3, n4 = X['names']
+    k2 = band == 'k2'
+    opts = X['options']
+    out = []
+    if day == 2:
+        spark = ('Students began during Morning Spark: the how-to video for your room’s option looped on the screen while students arrived and ' +
+                 ('looked at the picture of the day.' if k2 else 'sketched a plan on the Design Plan sheet.'))
+        out.append(('Welcome · ready screen', f'{spark} Say: “Good morning. {D["welcome"][0]}” {"Play the winter break party video as the opener before the timed meeting if time allows; on build days, it is optional." if WIN else ""} {D["ground"]}' + ('' if k2 else ' Rooms in the door contest: “Every door in the building is in this. Let’s build one people stop to look at.”')))
+    else:
+        out.append(('Welcome · ready screen', f'Students kept building during Morning Spark, starting as soon as they arrived. Say: “Good morning. {D["welcome"][0]}” {D["ground"]}'))
+    out.append(('Regulate · 1:00', f'Say: “Calm hands make good work. Breathe in slowly. Breathe out slowly.” Model two breaths. Read the third card aloud: “{D["reg3"][0]}.” Materials stay in the bin until the build slide.'))
+    rep = 'Have students repeat each label with a hand motion.' if k2 else 'Read the goal together.'
+    out.append(('Orient · 1:00', f'Say: “Today’s goal: {X["target"][0]}” {rep} Equity stick: “{n1}, what does safe hands look like while we build?” Accept pointing or showing.'))
+    names = ' and '.join(f'{o["key"]} ({o["title"][0]})' for o in opts)
+    pick = ('Each room makes one of the two pipe cleaner crafts.' if k2 else 'Each room does one option: Option A, ornaments for the hallway tree, or Option B, a piece for the door decoration contest.')
+    vids = 'Each video button opens the how-to on YouTube with captions on; short videos loop, so leave it playing and pause on the step students are working on.'
+    look = (f'This deck has {len(opts)} option slides: {names}. {pick} Show your room’s option and press → past the other one. {vids} '
+            + ('Say: “Watch one step. Then we do that step.”' if k2 else 'Option A rooms: students may pick any of the three ornament styles on the slide; play each one students choose. Option B rooms: show the door picture and say, “One of our doors so far. Can our room top this?” Then assign crews.'))
+    if day == 3:
+        look = f'Show your room’s option slide again (press → past the other one). Play the video and pause on the step most students are on. {vids}'
+    out.append(('Connect · Look · 2:00', look))
+    jobs = ' '.join(j[1] + '.' for j in X['jobs'])
+    if day == 2:
+        out.append(('Connect · Share · 1:00', f'Name the jobs: {jobs} Pull equity sticks to assign the materials and clean-up jobs: “{n2}, you are our materials {"helper" if k2 else "manager"}. {n3}, you lead clean-up.” Read the line at the bottom of the slide aloud: “{X["jobs_line"][0]}”'))
+    else:
+        out.append(('Connect · Share · 1:00', f'Read the checklist: {jobs} Say: “Before you call it done, check all three.” Read the bottom line aloud: “{X["jobs_line"][0]}” Keep yesterday’s jobs.'))
+    out.append(('Practice · Build · 7:00', f'Materials go out now. Students build; circulate and name what you see. Read each step on the slide aloud. ' + ('If a student finishes the sketch on the Design Plan sheet, they start building. ' if (day == 2 and not k2) else '') + f'Give a two-minute warning. LiveSchool · {X["live"]} Award points for safe tool use, sharing, and doing a job, not for finishing first. Look for: {X["evidence"]} Access: {X["diff"]}'))
+    out.append(('Commit · Clean up and share · 2:00', f'Say: “Clean-up starts now.” The clean-up {"helper" if k2 else "captain"} leads; materials are counted back into the bin. Work goes into the class bin with a name on it. Then pull one or two equity sticks to share using the frame: “{X["share"][0]}” A student may pass by saying “I am still thinking.”'))
+    nxt = ('Tomorrow’s Morning Spark is finish-and-hang time; Friday Cypher follows on Thursday.' if day == 3 else 'Tomorrow students keep building as soon as they arrive during Morning Spark.')
+    out.append(('Transition · 1:00', f'Say: “{X["trans"][0]}” {nxt} Use your established release cue. Behavior support: {X["behavior"]}'))
+    return out
+
+def craft_sheet(lnum, dlabel, b, X):
+    k2 = b == 'k2'
+    icons = ''.join(f'<img class="icon" src="assets/{i}.svg" alt="">' for i, _, _ in X['oitems'])
+    if lnum == 2 and not k2:
+        body = ('<p><b>Students:</b> Circle your project. Sketch your plan. Then build one step at a time.</p><p lang="es"><b>Estudiantes:</b> Encierra tu proyecto. Dibuja tu plan. Luego construye un paso a la vez.</p>'
+                '<div class="tool-field"><b>My project · Mi proyecto:</b> Paper ornament ball · Snowman ornament · Paper snowflake · Door contest piece</div>'
+                '<div class="tool-field"><b>My sketch · Mi dibujo:</b><div class="drawing"></div></div>'
+                '<div class="tool-field"><b>Colors I will use · Colores que usaré:</b><div class="line"></div></div>'
+                '<div class="tool-field"><b>My job · Mi trabajo:</b><div class="line"></div></div>'
+                '<div class="tool-field"><b>Door rooms: my crew and my part · Salones de puerta: mi equipo y mi parte:</b><div class="line"></div></div>')
+        h = 'Design Plan · Plan de diseño'
+    elif lnum == 2:
+        body = ('<p><b>Students:</b> Point to your craft. Watch one step, then do that step.</p><p lang="es"><b>Estudiantes:</b> Señala tu manualidad. Mira un paso y luego haz ese paso.</p>'
+                '<div class="tool-field"><div class="tool-icons" style="justify-content:space-around">' + ''.join(
+                f'<figure style="margin:0;text-align:center"><img class="icon" src="assets/{i}.svg" alt="" style="width:80px;height:80px"><figcaption><b>{e(en)}</b><br><span lang="es">{e(s)}</span></figcaption></figure>'
+                for i, en, s in [('pipe', 'Pipe cleaner ornament', 'Adorno de limpiapipas'), ('snowflake', 'Pipe cleaner snowflake', 'Copo de limpiapipas')]) + '</div></div>'
+                '<div class="tool-field"><b>Draw what you will make · Dibuja lo que vas a hacer:</b><div class="drawing"></div></div>')
+        h = 'My Winter Creation · Mi creación de invierno'
+    else:
+        rows = ''.join(f'<p><span style="display:inline-block;width:20px;height:20px;border:2px solid #232323;border-radius:4px;vertical-align:middle;margin-right:8px"></span><b>{e(en)}</b> · <span lang="es">{e(s)}</span></p>' for _, en, s in X['jobs'])
+        tag = ('<div class="cut"><b>Name tag · Etiqueta</b><br>Made by · Hecho por: ____________________<br>Room · Salón: ________</div>')
+        body = f'<p><b>Finish Strong Check · Revisión final</b></p>{rows}' + tag + '<div class="cut"><b>Name tag · Etiqueta</b><br>Made by · Hecho por: ____________________<br>Room · Salón: ________</div>'
+        h = 'Finish and Show · Termina y muestra'
+    return (f'<section class="tool-sheet" id="day-{lnum}"><div class="meta">{dlabel} · {BANDGRADES[b]} · optional</div><h2>{h}</h2><p>Name: _____________________</p>'
+            f'<div class="tool-icons">{icons}</div>{body}<p>Point, say, draw, dictate, or write.</p></section>')
+
 # ---------- site pages ----------
 PAGEHEAD = open(f'{T12}/teacher-guide.html').read()
 PAGEHEAD = PAGEHEAD[PAGEHEAD.index('<link rel="stylesheet"'):PAGEHEAD.index('</head>')]
@@ -190,7 +334,8 @@ def index():
                   + ''.join(f'<a class="btn small" href="lesson-{lnum}-{b}.html">{BANDLABEL[b]}</a>' for b in BANDS)
                   + f'</div><p><b>Worksheets:</b> {e(ws)}</p>{RECROW}</article>')
     main = (f'<section class="section"><h2>{e(INTRO_H)}</h2><p>{e(INTRO_P)}</p>'
-            '<p><b>Six phases:</b> Regulate 2 · Orient 2 · Connect 3 · Practice 3 · Commit 3 · Transition 2 minutes. Welcome is the ready screen.</p>'
+            '<p><b>Six phases:</b> Regulate 2 · Orient 2 · Connect 3 · Practice 3 · Commit 3 · Transition 2 minutes. Welcome is the ready screen.'
+            + (' On Winter Creation Days: Regulate 1 · Orient 1 · Connect 3 (option slide and jobs) · Practice: Build 7 · Commit: Clean up and share 2 · Transition 1.' if globals().get('CRAFT_DAYS') else '') + '</p>'
             + ''.join(f'<p>{p}</p>' for p in SCHEDULE_PS) + '</section>'
             + REC +
             f'<section class="section"><h2>{CARDS_H}</h2><div class="grid two">{cards}</div></section>'
@@ -203,6 +348,10 @@ def index():
 def media():
     rows = ''
     for lnum, dlabel, _ in DAYS:
+        if lnum in globals().get('CRAFT_DAYS', ()):
+            rows += f'<tr><th>{dlabel}<br>{e(DAYINFO[lnum]["title"][0])}</th>' + ''.join(
+                '<td>' + '<br>'.join(f'<a href="https://www.youtube.com/watch?v={v[0]}" target="_blank" rel="noopener">{e(v[1])}</a>' for O in L[(lnum,b)]['options'] for v in O.get('videos', [])) + ('<br><small>Door contest rooms: no video; the deck shows a door from our building.</small>' if b != 'k2' else '') + '</td>' for b in BANDS) + '</tr>'
+            continue
         rows += f'<tr><th>{dlabel}<br>{e(DAYINFO[lnum]["title"][0])}</th>' + ''.join(
             f'<td><a href="https://www.youtube.com/watch?v={L[(lnum,b)]["video"][0]}" target="_blank" rel="noopener">{e(L[(lnum,b)]["video"][1])}</a><br><small>{e(L[(lnum,b)]["video"][2])}</small></td>' for b in BANDS) + '</tr>'
     main = REC + ('<section class="section"><h2>This week’s videos</h2><p>Each lesson deck opens the first 60 seconds of each video with captions on. The full videos below can extend the lesson at another time of day.</p>'
@@ -226,6 +375,16 @@ def guide():
         D = DAYINFO[lnum]
         for b in BANDS:
             X = L[(lnum, b)]
+            if X.get('craft'):
+                steps = ''.join(f'<div class="teacher-step"><h3>{e(h)}</h3><p class="script">{e(t)}</p></div>' for h, t in craft_notes(lnum, b))
+                opts = ' · '.join(f'{O["key"]}: {O["title"][0]}' for O in X['options'])
+                mat = sorted({m[1] for O in X['options'] for m in O['mats']})
+                secs += (f'<section class="section" id="day-{lnum}-{b}"><div class="meta">{dlabel} · {BANDGRADES[b]} · {D["tag"]}</div><h2>{e(D["title"][0])}</h2>'
+                         f'<p><b>Target:</b> {e(X["target"][0])}</p><p><b>Options:</b> {e(opts)}. Show your room’s option slide and skip the other.</p>'
+                         f'<p><b>Prepare:</b> {e(", ".join(mat))}; a class bin for work in progress; equity sticks; LiveSchool open.' + (' Design Plan sheet from the toolkit (one per student, optional).' if (lnum == 2 and b != 'k2') else '') + '</p>'
+                         f'<p><b>Evidence:</b> {e(X["evidence"])}</p><p><b>Differentiate:</b> {e(X["diff"])}</p>'
+                         f'<p><a href="lesson-{lnum}-{b}.html">Open the {BANDLABEL[b]} deck</a> · <a href="printables-{b}.html#day-{lnum}">Open the toolkit page</a></p>{steps}</section>')
+                continue
             steps = ''.join(f'<div class="teacher-step"><h3>{e(h)}</h3><p class="script">{e(t)}</p></div>' for h, t in notes_for(lnum, b))
             secs += (f'<section class="section" id="day-{lnum}-{b}"><div class="meta">{dlabel} · {BANDGRADES[b]} · {D["tag"]}</div><h2>{e(D["title"][0])}</h2>'
                      f'<p><b>Target:</b> {e(X["target"][0])}</p><p><b>Key message:</b> {e(X["look"][0])}</p>'
@@ -245,6 +404,9 @@ def printables():
                 f'<div class="showme">{cards}</div></section>')
         for lnum, dlabel, _ in DAYS:
             X = L[(lnum, b)]
+            if X.get('craft'):
+                main += craft_sheet(lnum, dlabel, b, X)
+                continue
             icons = ''.join(f'<img class="icon" src="assets/{i}.svg" alt="">' for i, _, _ in X['oitems'])
             fields = ''
             if 'story' in X:
@@ -267,6 +429,6 @@ def printables():
 if __name__ == '__main__':
     setup()
     for d, _, _ in DAYS:
-        for b in BANDS: lesson(d, b)
+        for b in BANDS: (craft_lesson if d in globals().get('CRAFT_DAYS', ()) else lesson)(d, b)
     index(); media(); guide(); printables()
     print('MM built', OUT)

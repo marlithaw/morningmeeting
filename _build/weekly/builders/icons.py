@@ -17,3 +17,12 @@ ICONS={
 'plus': S.format(f'<circle cx="50" cy="50" r="38" {P}/><path d="M50 30 V70 M30 50 H70" fill="none" stroke="#E21C24" stroke-width="7" stroke-linecap="round"/>'),
 'loop': S.format(f'<path d="M78 40 A30 30 0 1 0 80 62" {P}/><path d="M66 36 L80 40 L84 24" {P}/>'),
 }
+
+# Winter Creation Days (Week 18)
+ICONS['snowflake'] = S.format(f'<path d="M50 8 V92 M14 29 L86 71 M14 71 L86 29" {P}/><path d="M40 14 L50 24 L60 14 M40 86 L50 76 L60 86 M16 42 L28 36 L22 24 M84 58 L72 64 L78 76 M16 58 L28 64 L22 76 M84 42 L72 36 L78 24" {P}/>')
+ICONS['ornament'] = S.format(f'<rect x="42" y="12" width="16" height="12" rx="2" fill="#E21C24" stroke="#232323" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="58" r="32" {P}/><path d="M20 52 Q50 64 80 52 M22 68 Q50 80 78 68" {P}/>')
+ICONS['scissors'] = S.format(f'<circle cx="26" cy="74" r="12" {P}/><circle cx="58" cy="82" r="12" {P}/><path d="M34 66 L86 14 M52 72 L40 22" {P}/>')
+ICONS['tree'] = S.format(f'<path d="M50 8 L18 50 H34 L14 76 H86 L66 50 H82 Z" {P}/><path d="M50 76 V92" {P}/><circle cx="40" cy="56" r="4" fill="#E21C24"/><circle cx="62" cy="64" r="4" fill="#E21C24"/><circle cx="52" cy="36" r="4" fill="#E21C24"/>')
+ICONS['pipe'] = S.format(f'<path d="M12 70 Q22 40 32 70 T52 70 T72 70 T92 50" {P}/><path d="M12 70 Q22 40 32 70 T52 70 T72 70 T92 50" fill="none" stroke="#E21C24" stroke-width="2" stroke-dasharray="2 5"/>')
+ICONS['glue'] = S.format(f'<rect x="34" y="36" width="32" height="54" rx="6" {P}/><path d="M40 36 V24 H60 V36 M46 24 V12 H54 V24" {P}/><path d="M42 54 H58" {P}/>')
+ICONS['paint'] = S.format(f'<path d="M50 10 C26 10 10 28 10 48 C10 70 28 88 46 88 C56 88 56 78 50 72 C44 66 50 58 60 60 C78 64 90 56 90 44 C90 24 72 10 50 10 Z" {P}/><circle cx="32" cy="40" r="5" fill="#E21C24"/><circle cx="50" cy="28" r="5" fill="#232323"/><circle cx="70" cy="36" r="5" fill="#F9DC7C" stroke="#232323" stroke-width="2"/>')
