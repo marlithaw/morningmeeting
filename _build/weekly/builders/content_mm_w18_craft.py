@@ -9,6 +9,10 @@ CRAFT_DAYS = (2, 3)
 # How-to videos (YouTube). Shorts loop on the projector during arrival.
 VID = {
  'pipe':  ('VI9-cXWF3tE', 'Pipe Cleaner Ornaments', 'Adornos de limpiapipas'),
+ 'p_wreath': ('VI9-cXWF3tE', 'Wreath', 'Corona', 0, 95, 'wreath'),
+ 'p_present': ('VI9-cXWF3tE', 'Present', 'Regalo', 160, 272, 'gift'),
+ 'p_tree': ('VI9-cXWF3tE', 'Tree', 'Árbol', 273, 389, 'tree'),
+ 'p_cane': ('VI9-cXWF3tE', 'Candy Cane', 'Bastón de caramelo', 393, 430, 'cane'),
  'pflake': ('dQMbrsZYF3U', 'Pipe Cleaner Snowflake', 'Copo de nieve de limpiapipas'),
  'ball':  ('56yn0sEXNfI', 'Paper Ornament Ball', 'Bola de adorno de papel'),
  'snowman': ('Nb4U56bkR2U', 'Snowman Ornament', 'Adorno de muñeco de nieve'),
@@ -36,7 +40,7 @@ CRAFT_DAYINFO = {
 # Shared option builders ------------------------------------------------------
 K2_OPTIONS = [
  dict(key='Option 1', key_es='Opción 1', title=('Pipe Cleaner Ornaments', 'Adornos de limpiapipas'), icon='pipe',
-      videos=[VID['pipe']], where=('For our hallway tree or our class display', 'Para el árbol del pasillo o la exhibición de la clase'),
+      videos=[VID['p_wreath'], VID['p_present'], VID['p_tree'], VID['p_cane']], where=('Pick one. For our hallway tree or our class display.', 'Escoge uno. Para el árbol del pasillo o la exhibición de la clase.'),
       mats=[('pipe', 'Pipe cleaners', 'Limpiapipas')]),
  dict(key='Option 2', key_es='Opción 2', title=('Pipe Cleaner Snowflake', 'Copo de nieve de limpiapipas'), icon='snowflake',
       videos=[VID['pflake']], where=('For our hallway tree or our class display', 'Para el árbol del pasillo o la exhibición de la clase'),

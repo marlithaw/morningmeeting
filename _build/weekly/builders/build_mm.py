@@ -171,7 +171,7 @@ def lesson(day, band):
 # ---------- Winter Creation Days (craft lessons) ----------
 CRAFTCSS = ('<style>.optgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(16px,2.6vw,40px);align-items:start;margin-top:clamp(8px,1vw,14px)}'
             '.optkey{display:inline-block;align-self:flex-start;width:fit-content;background:var(--mb-yellow);color:var(--ink);font-family:var(--font-cond);font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:40px;padding:.2em .9em;font-size:clamp(14px,1.5vw,22px);margin-bottom:.3em}'
-            '.vlist{display:flex;flex-direction:column;gap:clamp(8px,1.2vw,16px)}.vlist .vidcard{margin-top:0}'
+            '.vicon{width:clamp(44px,5vw,70px);height:clamp(44px,5vw,70px)}.vlist{display:flex;flex-direction:column;gap:clamp(8px,1.2vw,16px)}.vlist .vidcard{margin-top:0}'
             '.doorphoto{width:100%;max-height:52vh;object-fit:cover;border-radius:16px;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}'
             '.mats{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.mats span{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);color:var(--ink);border-radius:30px;padding:6px 14px 6px 8px;font-weight:700;font-size:clamp(13px,1.3vw,19px)}'
             '.mats img{width:34px;height:34px}.mats small{font-weight:400;opacity:.8}'
@@ -180,7 +180,9 @@ CRAFTCSS = ('<style>.optgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:c
             '.crews img{width:40px;height:40px;flex:none}.crews small{display:block;font-weight:400;opacity:.85}'
             '.chall{font-family:var(--font-cond);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(16px,1.9vw,27px);margin-top:10px}</style>')
 
-def vurl(vid):
+def vurl(vid, start=None, end=None):
+    if start is not None:
+        return f'https://www.youtube.com/embed/{vid}?start={start}&end={end}&rel=0&cc_load_policy=1'
     if vid == 'VI9-cXWF3tE':
         return f'https://www.youtube.com/embed/{vid}?rel=0&cc_load_policy=1'
     return f'https://www.youtube.com/embed/{vid}?rel=0&cc_load_policy=1&loop=1&playlist={vid}'
@@ -202,7 +204,7 @@ def option_slide(day, band, n, O, X, eb):
     else:
         left = f'<div class="titlerow">{img(O["icon"], "hero-img icon")}</div><p class="lede">{e(O["where"][0])}{es(O["where"][1])}</p>' + mats(O['mats'])
         right = (f'<div class="vlab">{e(lh[0])} · <span lang="es">{e(lh[1])}</span></div><div class="vlist">' + ''.join(
-            f'<div class="vidcard"><a class="vid" target="_blank" rel="noopener" href="{vurl(v[0])}"><span class="pl"></span>{e(v[1])}</a><span class="vsrc" lang="es">{e(v[2])} · captions on</span></div>' for v in O['videos']) + '</div>')
+            f'<div class="vidcard">' + (img(v[5], 'vicon') if len(v) > 5 else '') + f'<a class="vid" target="_blank" rel="noopener" href="{vurl(*v[0:1], *v[3:5])}"><span class="pl"></span>{e(v[1])}</a><span class="vsrc" lang="es">{e(v[2])} · captions on</span></div>' for v in O['videos']) + '</div>')
         en = f'{O["key"]}. {t[0]}. {O["where"][0]} {lh[0]}.'
         es_ = f'{O["key_es"]}. {t[1]}. {O["where"][1]} {lh[1]}.'
     body = head + f'<div class="optgrid"><div>{left}</div><div>{right}</div></div>'
@@ -265,10 +267,10 @@ def craft_notes(day, band):
     rep = 'Have students repeat each label with a hand motion.' if k2 else 'Read the goal together.'
     out.append(('Orient · 1:00', f'Say: “Today’s goal: {X["target"][0]}” {rep} Equity stick: “{n1}, what does safe hands look like while we build?” Accept pointing or showing.'))
     names = ' and '.join(f'{o["key"]} ({o["title"][0]})' for o in opts)
-    pick = ('Each room makes one of the two pipe cleaner crafts.' if k2 else 'Each room does one option: Option A, ornaments for the hallway tree, or Option B, a piece for the door decoration contest.')
+    pick = ('Each room picks Option 1 or Option 2.' if k2 else 'Each room does one option: Option A, ornaments for the hallway tree, or Option B, a piece for the door decoration contest.')
     vids = 'Each video button opens the how-to on YouTube with captions on; short videos loop, so leave it playing and pause on the step students are working on.'
     look = (f'This deck has {len(opts)} option slides: {names}. {pick} Show your room’s option and press → past the other one. {vids} '
-            + ('Say: “Watch one step. Then we do that step.”' if k2 else 'Option A rooms: students may pick any of the three ornament styles on the slide; play each one students choose. Option B rooms: show the door picture and say, “One of our doors so far. Can our room top this?” Then assign crews.'))
+            + ('Option 1 has four short clips (wreath, present, tree, candy cane); each button plays only that craft. Students may pick one; play the clip for each craft students choose. Say: “Watch one step. Then we do that step.”' if k2 else 'Option A rooms: students may pick any of the three ornament styles on the slide; play each one students choose. Option B rooms: show the door picture and say, “One of our doors so far. Can our room top this?” Then assign crews.'))
     if day == 3:
         look = f'Show your room’s option slide again (press → past the other one). Play the video and pause on the step most students are on. {vids}'
     out.append(('Connect · Look · 2:00', look))
@@ -298,7 +300,7 @@ def craft_sheet(lnum, dlabel, b, X):
         body = ('<p><b>Students:</b> Point to your craft. Watch one step, then do that step.</p><p lang="es"><b>Estudiantes:</b> Señala tu manualidad. Mira un paso y luego haz ese paso.</p>'
                 '<div class="tool-field"><div class="tool-icons" style="justify-content:space-around">' + ''.join(
                 f'<figure style="margin:0;text-align:center"><img class="icon" src="assets/{i}.svg" alt="" style="width:80px;height:80px"><figcaption><b>{e(en)}</b><br><span lang="es">{e(s)}</span></figcaption></figure>'
-                for i, en, s in [('pipe', 'Pipe cleaner ornament', 'Adorno de limpiapipas'), ('snowflake', 'Pipe cleaner snowflake', 'Copo de limpiapipas')]) + '</div></div>'
+                for i, en, s in [('wreath', 'Wreath', 'Corona'), ('gift', 'Present', 'Regalo'), ('tree', 'Tree', 'Árbol'), ('cane', 'Candy cane', 'Bastón'), ('snowflake', 'Snowflake', 'Copo de nieve')]) + '</div></div>'
                 '<div class="tool-field"><b>Draw what you will make · Dibuja lo que vas a hacer:</b><div class="drawing"></div></div>')
         h = 'My Winter Creation · Mi creación de invierno'
     else:
@@ -350,7 +352,7 @@ def media():
     for lnum, dlabel, _ in DAYS:
         if lnum in globals().get('CRAFT_DAYS', ()):
             rows += f'<tr><th>{dlabel}<br>{e(DAYINFO[lnum]["title"][0])}</th>' + ''.join(
-                '<td>' + '<br>'.join(f'<a href="https://www.youtube.com/watch?v={v[0]}" target="_blank" rel="noopener">{e(v[1])}</a>' for O in L[(lnum,b)]['options'] for v in O.get('videos', [])) + ('<br><small>Door contest rooms: no video; the deck shows a door from our building.</small>' if b != 'k2' else '') + '</td>' for b in BANDS) + '</tr>'
+                '<td>' + '<br>'.join(f'<a href="https://www.youtube.com/watch?v={v[0]}' + (f'&t={v[3]}s' if len(v) > 3 else '') + f'" target="_blank" rel="noopener">{e(v[1])}</a>' + (f' <small>({v[3]//60}:{v[3]%60:02d} to {v[4]//60}:{v[4]%60:02d})</small>' if len(v) > 3 else '') for O in L[(lnum,b)]['options'] for v in O.get('videos', [])) + ('<br><small>Door contest rooms: no video; the deck shows a door from our building.</small>' if b != 'k2' else '') + '</td>' for b in BANDS) + '</tr>'
             continue
         rows += f'<tr><th>{dlabel}<br>{e(DAYINFO[lnum]["title"][0])}</th>' + ''.join(
             f'<td><a href="https://www.youtube.com/watch?v={L[(lnum,b)]["video"][0]}" target="_blank" rel="noopener">{e(L[(lnum,b)]["video"][1])}</a><br><small>{e(L[(lnum,b)]["video"][2])}</small></td>' for b in BANDS) + '</tr>'
