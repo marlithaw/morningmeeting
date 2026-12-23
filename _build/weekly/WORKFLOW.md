@@ -123,6 +123,11 @@ rule, release rail groups, times, and order, Practice mode, the 2:05 auto start.
    Teacher Guide), a Teacher scripts card, and three Print toolkit cards.
 4. Leave every earlier section in place. Nothing is deleted or replaced.
 
+**Today, search, and the week picker need no edits.** `assets/hub/hub.js` builds them from these three dated tables. Keep a date in
+the first cell of every row ("Mon Dec 14", "Monday December 14") and the band names as column headings. After adding the sections, run
+`python3 _build/hub/build.py` to rebuild the stylesheet (needs Node). `check_week.py` fails if either one is missed.
+To see any moment on the Today page, open `index.html?now=2027-01-11T07:20`. Earlier weeks fold up by themselves.
+
 **Use the table classes from last week's section.** The Ember table was restyled once to match (1cf029f). The approved
 Week 3 publish then switched both Week 3 tables to `revision-week-table`, a class with no CSS rule anywhere.
 
@@ -147,8 +152,8 @@ The script cannot check what the page looks like. You still need to:
 - Look at the three hub tabs on a desktop and a phone. Compare the new section with last week's section on screen.
 - After the merge, hard refresh the live site and repeat the tab check. Test one YouTube video on a classroom computer.
 
-Cloud sessions cannot reach `cdn.tailwindcss.com` or the live site, so they cannot render the hub with its styles.
-Do the visual check where those load, and say plainly when a visual check has not been done.
+The hub carries its own styles, icons, and fonts, so it renders fully from a local server (`python3 -m http.server`), including in a
+cloud session. Videos and the live site still need a normal connection. Say plainly when a visual check has not been done.
 
 ## 6. Publish
 

@@ -1,0 +1,10 @@
+{
+  "name": "Matchbook Morning Meeting Playbook",
+  "short_name": "Morning Meeting",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#211C19",
+  "theme_color": "#211C19",
+  "icons": [{ "src": "assets/matchbook-flame.png", "sizes": "any", "type": "image/png" }]
+}

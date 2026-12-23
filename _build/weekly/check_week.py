@@ -15,6 +15,7 @@ import argparse
 import datetime as dt
 import json
 import re
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -569,6 +570,23 @@ def check_se(n, hub):
 
 # ---------------------------------------------------------------- hub style parity
 
+def check_hub_today(hub, mm, se):
+    """The Today page reads these tables, so the new week must carry dates and band headings it can read."""
+    r = subprocess.run([sys.executable, str(ROOT / '_build/hub/build.py'), '--check'], capture_output=True, text=True)
+    (ok if r.returncode == 0 else fail)('Hub styles: ' + r.stdout.strip())
+    dated = re.compile(r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}\b')
+    for tab_id, lab, need in (('instructional-units', 'week%s-title' % mm, ['K–2', '3–5', '6–8']),
+                              ('morning-spark', 'spark-week%s-title' % se, SE_BAND_LABELS),
+                              ('ember', 'ember-week%s-title' % se, SE_BAND_LABELS)):
+        table = first_table(section(tab(hub, tab_id), lab) or '')
+        head = [text(c) for c in re.findall(r'<th[^>]*>(.*?)</th>', table.split('<tbody', 1)[0], re.S)]
+        undated = [text(x)[:40] for x in rows(table) if not dated.search(text(re.split(r'</t[hd]>', x, maxsplit=1)[0]))]
+        if not table or undated or any(b not in head for b in need):
+            fail('Today page cannot read %s: %s' % (lab, ('no date in ' + '; '.join(undated)) if undated else 'band headings are %s' % head))
+        else:
+            ok('Today page can read %s' % lab)
+
+
 def check_style(hub, mm, se):
     """New tables and sections should reuse the classes the earlier weeks use (the Ember table restyle)."""
     for prefix, word in (('spark', 'Spark'), ('ember', 'Ember')):
@@ -600,6 +618,7 @@ def main():
         check_se(se, hub)
         check_style(hub, mm, se)
     check_links(HUB, 'index.html')
+    check_hub_today(hub, mm, se)
 
     counts = {k: 0 for k in ('PASS', 'WARN', 'FAIL')}
     for level, msg in results:
