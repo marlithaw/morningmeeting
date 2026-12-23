@@ -574,6 +574,8 @@ def check_hub_today(hub, mm, se):
     """The Today page reads these tables, so the new week must carry dates and band headings it can read."""
     r = subprocess.run([sys.executable, str(ROOT / '_build/hub/build.py'), '--check'], capture_output=True, text=True)
     (ok if r.returncode == 0 else fail)('Hub styles: ' + r.stdout.strip())
+    r = subprocess.run([sys.executable, str(ROOT / '_build/hub/previews.py'), '--check'], capture_output=True, text=True)
+    (ok if r.returncode == 0 else warn)('Today pictures: ' + (r.stdout.strip() if r.returncode == 0 else 'run python3 _build/hub/previews.py. ' + r.stdout.strip().split('\n')[0]))
     dated = re.compile(r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}\b')
     for tab_id, lab, need in (('instructional-units', 'week%s-title' % mm, ['K–2', '3–5', '6–8']),
                               ('morning-spark', 'spark-week%s-title' % se, SE_BAND_LABELS),

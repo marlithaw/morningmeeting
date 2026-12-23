@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-classes="35228465">
+<html lang="en" data-classes="f9ef31f4">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -280,7 +280,7 @@
             <div class="inner">
 
                 <!-- SHARED DYNAMIC HEADER -->
-                <h1 id="page-title">Today</h1>
+                <div id="page-head"><h1 id="page-title">Today</h1><nav id="page-sibs" hidden></nav></div>
 
                 <!-- TODAY: built by assets/hub/hub.js from the dated tables in Morning Spark, Instructional Units, and Ember -->
                 <div id="today" class="tab-content active"><div id="today-app"><noscript>Turn on JavaScript to see today's lessons.</noscript></div></div>
@@ -288,7 +288,7 @@
                 <!-- 1. OVERVIEW TAB -->
                 <div id="overview" class="tab-content">
                     <!-- Morning Meeting Overview Video -->
-                    <div id="overview-video-shell" class="mb-10 mb-gradient-warm shadow-md relative aspect-[16/10] flex items-center justify-center group w-full max-w-3xl mx-auto border border-black/10 overflow-hidden bg-black">
+                    <div id="overview-video-shell" class="mb-10">
                         <div id="overview-video-stage" class="overview-video-stage hidden">
                             <div class="overview-video-panel overview-video-brand" aria-label="Matchbook Learning">
                                 <img src="./assets/matchbook-flame.png" alt="Matchbook Learning flame logo">
@@ -305,12 +305,11 @@
                                 <div class="overview-pillar">Responsible</div>
                             </div>
                         </div>
-                        <div id="overview-video-cover" class="absolute inset-0 z-10 text-center p-6 w-full flex flex-col items-center justify-center">
-                            <button type="button" onclick="playOverviewVideo()" aria-controls="overview-video" aria-label="Play the Morning Meeting overview video" class="mb-btn mb-6 group-hover:scale-105 shadow-xl flex items-center gap-2">
-                                <i class="fa-solid fa-play"></i> Watch Overview
-                            </button>
-                            <span class="font-cond text-white tracking-[0.05em] text-[13px] bg-black/35 px-3 py-1 font-semibold uppercase">Warm · Candid · Color</span>
-                            <div class="font-cond text-[11px] tracking-[0.05em] uppercase text-white/80 mt-3">An introduction to the Matchbook Morning Meeting Playbook</div>
+                        <div id="overview-video-cover" class="cover">
+                            <div><h2>Fifteen minutes that set the day</h2>
+                            <p>See how the Morning Meeting works, from the door to the first lesson.</p>
+                            <button type="button" onclick="playOverviewVideo()" aria-controls="overview-video" aria-label="Play the Morning Meeting overview video" class="go"><i class="fa-solid fa-play"></i> Watch the overview, 1 min 13 sec</button></div>
+                            <img src="./assets/hub/overview-poster.webp" alt="Illustration of a teacher and a student sharing a high five at the classroom door" width="406" height="380">
                         </div>
                     </div>
 
@@ -369,118 +368,25 @@
                         <p class="text-[var(--slate)] text-lg">A 15-minute minute-by-minute guide to maintain pace and fidelity. Adjust times slightly based on class needs.</p>
                     </div>
 
-                    <div class="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-[2px] before:bg-[var(--hairline)]">
-                        
-                        <!-- PRE-MEETING: Clear the Fog (Added via Audit) -->
-                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
-                            <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#f8fafc] bg-[var(--spark-red)] text-white font-cond font-bold text-sm shadow-sm shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">0:00</div>
-                            <div class="w-[calc(100%-3.5rem)] md:w-[calc(50%-2.5rem)] mb-card mb-card-white border-l-4 border-l-[var(--spark-red)] shadow-sm p-5 bg-red-50/50">
-                                <div class="flex items-center justify-between mb-3">
-                                    <h3 class="font-cond font-bold text-[var(--spark-red)] text-xl tracking-wider uppercase"><i class="fa-solid fa-battery-half mr-2"></i> Clear the Fog</h3>
-                                    <span class="text-xs font-cond tracking-widest px-2 py-1 bg-white border border-red-200 text-[var(--spark-red)] uppercase">Before Bell</span>
-                                </div>
-                                <p class="text-[13px] text-[var(--ink)] font-semibold mb-2">Educator Wellness Check</p>
-                                <p class="text-[13px] text-[var(--slate)] leading-relaxed mb-3">A dysregulated adult cannot regulate a child. Before students enter the room, pause and identify what may be clouding your perception (stress, fatigue, a prior incident).</p>
-                                <p class="text-[12px] text-[var(--charcoal)] mt-2 font-medium bg-white px-3 py-2 border-l-2 border-[var(--spark-red)]">Tip: Take 3 deep breaths. Consciously separate your raw truth from emotional noise.</p>
-                            </div>
-                        </div>
-
-                        <!-- Segment 1 -->
-                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
-                            <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#f8fafc] bg-[var(--charcoal)] text-white font-cond font-bold text-sm shadow-sm shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">0-2</div>
-                            <div class="w-[calc(100%-3.5rem)] md:w-[calc(50%-2.5rem)] mb-card mb-card-white border-l-4 border-l-[var(--charcoal)] shadow-sm p-5">
-                                <div class="flex items-center justify-between mb-4">
-                                    <h3 class="font-cond font-bold text-[var(--ink)] text-xl tracking-wider uppercase">Regulate</h3>
-                                    <span class="text-xs font-cond tracking-widest px-2 py-1 bg-[var(--hairline)] text-[var(--ink)] uppercase">2 Min</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-4 text-[13px]">
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--hairline)] pb-1 mb-2 uppercase">Teacher Actions</p><p class="text-[var(--slate)]">Lead breathing or mindfulness; model calm posture.</p></div>
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--hairline)] pb-1 mb-2 uppercase">Student Actions</p><p class="text-[var(--slate)]">Participate in breathing; focus on breathing.</p></div>
-                                </div>
-                                <p class="text-[12px] text-[var(--charcoal)] mt-4 font-medium bg-slate-50 px-3 py-2 border-l-2 border-[var(--mb-yellow)]"><i class="fa-solid fa-lightbulb text-[var(--spark-red)] mr-2"></i> Tip: Use a timer; choose a new technique weekly.</p>
-                            </div>
-                        </div>
-
-                        <!-- Segment 2 -->
-                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
-                            <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#f8fafc] bg-[var(--charcoal)] text-white font-cond font-bold text-sm shadow-sm shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">2-4</div>
-                            <div class="w-[calc(100%-3.5rem)] md:w-[calc(50%-2.5rem)] mb-card mb-card-white border-l-4 border-l-[var(--spark-red)] shadow-sm p-5">
-                                <div class="flex items-center justify-between mb-4">
-                                    <h3 class="font-cond font-bold text-[var(--ink)] text-xl tracking-wider uppercase">Orient</h3>
-                                    <span class="text-xs font-cond tracking-widest px-2 py-1 bg-[var(--hairline)] text-[var(--ink)] uppercase">2 Min</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-4 text-[13px]">
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--hairline)] pb-1 mb-2 uppercase">Teacher Actions</p><p class="text-[var(--slate)]">State the day’s value & objective; connect to yesterday.</p></div>
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--hairline)] pb-1 mb-2 uppercase">Student Actions</p><p class="text-[var(--slate)]">Listen; share definitions or examples.</p></div>
-                                </div>
-                                <p class="text-[12px] text-[var(--charcoal)] mt-4 font-medium bg-slate-50 px-3 py-2 border-l-2 border-[var(--mb-yellow)]"><i class="fa-solid fa-lightbulb text-[var(--spark-red)] mr-2"></i> Tip: "Culture is practiced before pressure".</p>
-                            </div>
-                        </div>
-
-                        <!-- Segment 3 -->
-                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
-                            <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#f8fafc] bg-[var(--charcoal)] text-white font-cond font-bold text-sm shadow-sm shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">4-7</div>
-                            <div class="w-[calc(100%-3.5rem)] md:w-[calc(50%-2.5rem)] mb-card mb-card-white border-l-4 border-l-[var(--charcoal)] shadow-sm p-5">
-                                <div class="flex items-center justify-between mb-4">
-                                    <h3 class="font-cond font-bold text-[var(--ink)] text-xl tracking-wider uppercase">Connect</h3>
-                                    <span class="text-xs font-cond tracking-widest px-2 py-1 bg-[var(--hairline)] text-[var(--ink)] uppercase">3 Min</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-4 text-[13px]">
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--hairline)] pb-1 mb-2 uppercase">Teacher Actions</p><p class="text-[var(--slate)]">Present share prompt; facilitate turn‑taking; protect voice.</p></div>
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--hairline)] pb-1 mb-2 uppercase">Student Actions</p><p class="text-[var(--slate)]">Share responses; use sentence frames; listen actively.</p></div>
-                                </div>
-                                <p class="text-[12px] text-[var(--charcoal)] mt-4 font-medium bg-slate-50 px-3 py-2 border-l-2 border-[var(--mb-yellow)]"><i class="fa-solid fa-lightbulb text-[var(--spark-red)] mr-2"></i> Tip: Use talking piece; encourage volunteers.</p>
-                            </div>
-                        </div>
-
-                        <!-- Segment 4 -->
-                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
-                            <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#f8fafc] bg-[var(--charcoal)] text-white font-cond font-bold text-sm shadow-sm shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">7-10</div>
-                            <div class="w-[calc(100%-3.5rem)] md:w-[calc(50%-2.5rem)] mb-card mb-card-white border-l-4 border-l-[var(--spark-red)] shadow-sm p-5">
-                                <div class="flex items-center justify-between mb-4">
-                                    <h3 class="font-cond font-bold text-[var(--ink)] text-xl tracking-wider uppercase">Practice</h3>
-                                    <span class="text-xs font-cond tracking-widest px-2 py-1 bg-[var(--hairline)] text-[var(--ink)] uppercase">3 Min</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-4 text-[13px]">
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--hairline)] pb-1 mb-2 uppercase">Teacher Actions</p><p class="text-[var(--slate)]">Demonstrate practice move; facilitate partner practice.</p></div>
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--hairline)] pb-1 mb-2 uppercase">Student Actions</p><p class="text-[var(--slate)]">Practice move; give feedback.</p></div>
-                                </div>
-                                <p class="text-[12px] text-[var(--charcoal)] mt-4 font-medium bg-slate-50 px-3 py-2 border-l-2 border-[var(--mb-yellow)]"><i class="fa-solid fa-lightbulb text-[var(--spark-red)] mr-2"></i> Tip: Walk around; note evidence for Friday Cypher.</p>
-                            </div>
-                        </div>
-
-                        <!-- Segment 5 -->
-                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
-                            <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#f8fafc] bg-[var(--charcoal)] text-white font-cond font-bold text-sm shadow-sm shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">10-13</div>
-                            <div class="w-[calc(100%-3.5rem)] md:w-[calc(50%-2.5rem)] mb-card mb-card-white border-l-4 border-l-[var(--charcoal)] shadow-sm p-5">
-                                <div class="flex items-center justify-between mb-4">
-                                    <h3 class="font-cond font-bold text-[var(--ink)] text-xl tracking-wider uppercase">Commit</h3>
-                                    <span class="text-xs font-cond tracking-widest px-2 py-1 bg-[var(--hairline)] text-[var(--ink)] uppercase">3 Min</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-4 text-[13px]">
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--hairline)] pb-1 mb-2 uppercase">Teacher Actions</p><p class="text-[var(--slate)]">Invite commitments; record them; emphasize specificity.</p></div>
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--hairline)] pb-1 mb-2 uppercase">Student Actions</p><p class="text-[var(--slate)]">Stand and state commitments.</p></div>
-                                </div>
-                                <p class="text-[12px] text-[var(--charcoal)] mt-4 font-medium bg-slate-50 px-3 py-2 border-l-2 border-[var(--mb-yellow)]"><i class="fa-solid fa-lightbulb text-[var(--spark-red)] mr-2"></i> Tip: Use commitment board; celebrate specificity.</p>
-                            </div>
-                        </div>
-
-                        <!-- Segment 6 -->
-                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
-                            <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#f8fafc] bg-[var(--charcoal)] text-white font-cond font-bold text-sm shadow-sm shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">13-15</div>
-                            <div class="w-[calc(100%-3.5rem)] md:w-[calc(50%-2.5rem)] mb-card mb-card-yellow border-l-4 border-l-[var(--spark-red)] shadow-sm p-5">
-                                <div class="flex items-center justify-between mb-4">
-                                    <h3 class="font-cond font-bold text-[var(--ink)] text-xl tracking-wider uppercase">Transition</h3>
-                                    <span class="text-xs font-cond tracking-widest px-2 py-1 bg-white text-[var(--ink)] uppercase">2 Min</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-4 text-[13px]">
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--charcoal)]/10 pb-1 mb-2 uppercase">Teacher Actions</p><p class="text-[var(--ink)]">Signal transition; summarize; connect to academics.</p></div>
-                                    <div><p class="font-cond font-semibold text-[var(--spark-red)] tracking-wider border-b border-[var(--charcoal)]/10 pb-1 mb-2 uppercase">Student Actions</p><p class="text-[var(--ink)]">Respond to call/response; move to seats.</p></div>
-                                </div>
-                                <p class="text-[12px] text-[var(--ink)] mt-4 font-medium bg-white/50 px-3 py-2 border-l-2 border-[var(--spark-red)]"><i class="fa-solid fa-lightbulb text-[var(--spark-red)] mr-2"></i> Tip: Stand on the one. Move.</p>
-                            </div>
-                        </div>
-                    </div>
+                    <section class="ros-pre" aria-labelledby="ros-fog">
+                        <div><h2 id="ros-fog">Clear the Fog</h2><p class="ros-tag">Educator wellness check, before the bell</p></div>
+                        <div><p>A dysregulated adult cannot regulate a child. Before students enter the room, pause and identify what may be clouding your perception (stress, fatigue, a prior incident).</p>
+                        <p><b>Tip:</b> Take 3 deep breaths. Consciously separate your raw truth from emotional noise.</p></div>
+                    </section>
+                    <ol class="ros">
+                        <li style="--min:2"><div class="ros-t"><b>0:00</b><span>2 min</span></div><h2>Regulate</h2>
+                            <div><h3>Teacher</h3><p>Lead breathing or mindfulness; model calm posture.</p></div><div><h3>Students</h3><p>Participate in breathing; focus on breathing.</p></div><p class="ros-tip"><b>Tip:</b> Use a timer; choose a new technique weekly.</p></li>
+                        <li style="--min:2"><div class="ros-t"><b>2:00</b><span>2 min</span></div><h2>Orient</h2>
+                            <div><h3>Teacher</h3><p>State the day’s value &amp; objective; connect to yesterday.</p></div><div><h3>Students</h3><p>Listen; share definitions or examples.</p></div><p class="ros-tip"><b>Tip:</b> “Culture is practiced before pressure.”</p></li>
+                        <li style="--min:3"><div class="ros-t"><b>4:00</b><span>3 min</span></div><h2>Connect</h2>
+                            <div><h3>Teacher</h3><p>Present share prompt; facilitate turn-taking; protect voice.</p></div><div><h3>Students</h3><p>Share responses; use sentence frames; listen actively.</p></div><p class="ros-tip"><b>Tip:</b> Use talking piece; encourage volunteers.</p></li>
+                        <li style="--min:3"><div class="ros-t"><b>7:00</b><span>3 min</span></div><h2>Practice</h2>
+                            <div><h3>Teacher</h3><p>Demonstrate practice move; facilitate partner practice.</p></div><div><h3>Students</h3><p>Practice move; give feedback.</p></div><p class="ros-tip"><b>Tip:</b> Walk around; note evidence for Friday Cypher.</p></li>
+                        <li style="--min:3"><div class="ros-t"><b>10:00</b><span>3 min</span></div><h2>Commit</h2>
+                            <div><h3>Teacher</h3><p>Invite commitments; record them; emphasize specificity.</p></div><div><h3>Students</h3><p>Stand and state commitments.</p></div><p class="ros-tip"><b>Tip:</b> Use commitment board; celebrate specificity.</p></li>
+                        <li style="--min:2"><div class="ros-t"><b>13:00</b><span>2 min</span></div><h2>Transition</h2>
+                            <div><h3>Teacher</h3><p>Signal transition; summarize; connect to academics.</p></div><div><h3>Students</h3><p>Respond to call/response; move to seats.</p></div><p class="ros-tip"><b>Tip:</b> Stand on the one. Move.</p></li>
+                    </ol>
                 </div>
 
                 <!-- 3. WEEKLY ARC TAB -->

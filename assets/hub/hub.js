@@ -59,6 +59,7 @@ function now() {
 
 /* ---------- grades ---------- */
 const GRADES = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
+const chipText = g => g == null ? 'Pick grade' : 'Grade ' + GRADES[g];
 const gName = g => g === 0 ? 'Kindergarten' : 'Grade ' + g;
 let grade = (() => { const g = parseInt(store.get('grade'), 10); return g >= 0 && g <= 8 ? g : null; })();
 function band(label) {
@@ -79,14 +80,14 @@ function readTab(tabId, kind) {
     const eyebrow = clean($('h2', sec)?.previousElementSibling?.textContent);
     const year = (eyebrow.match(/\b20\d\d\b/) || [])[0];
     [...table.rows].slice(1).forEach(row => {
-      const cells = [...row.cells], first = clean(cells[0].innerText || cells[0].textContent);
+      const cells = [...row.cells].flatMap(c => [c, ...Array(c.colSpan - 1).fill(null)]), first = clean(cells[0].innerText || cells[0].textContent);
       const m = first.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})/i);
       if (!m) return;
       const mo = MON.indexOf(m[1].toLowerCase()) + 1, key = iso(+year || (mo >= 8 ? 2026 : 2027), mo, +m[2]);
       const col = re => cells[heads.findIndex(h => re.test(h))];
       const fmtCell = cells[heads.indexOf('Format')] ;
       const entry = {
-        bands: heads.map((h, i) => ({ band: band(h), label: h, cell: cells[i] })).filter(x => x.band && x.cell),
+        bands: heads.map((h, i) => ({ band: band(h), label: h, cell: cells[i] })).filter(x => x.band && x.cell && x.cell.colSpan === 1),
         format: kind === 'spark' ? clean(fmtCell ? $('span', fmtCell)?.textContent : cells[0].innerHTML.split(/<br\s*\/?>/i)[1]) : '',
         lesson: kind === 'mm' ? clean((col(/^Lesson$/) || cells[1]).textContent) : '',
         videos: col(/^Videos$/), first5: col(/^Do Now/), guide: col(/^Teacher Guide$/), sec, row, title
@@ -123,7 +124,7 @@ function switchTab(id, { push = true, top = true } = {}) {
   const v = $('#overview-video'); if (id !== 'overview' && v && !v.paused) v.pause();
   $$('.tab-content').forEach(t => t.classList.toggle('active', t.id === id));
   $('#page-title').textContent = titles[id];
-  document.body.dataset.tab = id;
+  document.body.dataset.tab = id; siblings(id);
   document.title = (id === 'today' ? '' : titles[id] + ' · ') + 'Matchbook Morning Meeting Playbook';
   $$('[data-tabgo], nav button[id^="tab-btn-"]').forEach(b => {
     const on = (b.dataset.tabgo || b.id.replace('tab-btn-', '')) === id;
@@ -144,6 +145,17 @@ function reveal(node) {
   const w = node.closest('.wk[hidden]') || node.querySelector?.('.wk[hidden]'); if (w) openWeek(w, true);
   node.scrollIntoView({ block: 'start' });
 }
+const groups = $$('#hub-nav h2').map((h, i) => { const ul = h.nextElementSibling; return { h, ul, i, name: clean(h.textContent), ids: $$('button[id^="tab-btn-"]', ul).map(b => b.id.replace('tab-btn-', '')) }; });
+groups.forEach((g, i) => { if (!i) return;
+  g.ul.id = 'nav-group-' + i; const b = el('button', { type: 'button', cls: 'nav-group', 'aria-controls': g.ul.id, onclick: () => fold(g, !g.ul.hidden) }, g.name, icon('chevron-down')); g.h.replaceChildren(b); g.b = b;
+  fold(g, g.name !== 'Classroom Tools'); });                     // Classroom Tools stays open: the K–2 SEL Toolkit button lives there
+function fold(g, shut) { g.ul.hidden = shut; g.b.setAttribute('aria-expanded', String(!shut)); }
+function siblings(id) {
+  const g = groups.find(x => x.i && x.ids.includes(id)), nav = $('#page-sibs'); nav.hidden = !g; if (!g) return;
+  fold(g, false); nav.setAttribute('aria-label', g.name);
+  nav.replaceChildren(...g.ids.map(x => el('button', { type: 'button', 'aria-current': x === id ? 'page' : null, onclick: () => switchTab(x) }, titles[x])));
+  const cur = $('[aria-current]', nav); nav.scrollLeft = cur.offsetLeft - 16;
+}
 function menu(open) {
   document.body.classList.toggle('menu-open', open);
   $('#menu-btn').setAttribute('aria-expanded', String(open));
@@ -152,47 +164,51 @@ function menu(open) {
 
 /* ---------- Today ---------- */
 let pick = null;   // selected day
+let lead = null;   // the period on the stage; null follows the clock
+const phone = matchMedia('(max-width:700px)');
 const STOPS = [
-  { t: 435, at: 3, time: '7:15', name: 'Morning Spark', go: 'spark' },
-  { t: 457, at: 19, time: '7:37', name: 'Announcements', minor: true },
-  { t: 465, at: 32, time: '7:45', name: 'Morning Meeting', go: 'mm' },
-  { t: 480, at: 46, time: '8:00', name: 'Learning day', minor: true },
-  { t: 845, at: 74, time: '2:05', name: 'Ember', go: 'ember' },
-  { t: 863, at: 98, time: '2:23', name: 'Last buses', minor: true }
+  { t: 435, at: 3, ph: 5, time: '7:15', name: 'Morning Spark', go: 'spark' },
+  { t: 457, at: 19, ph: 30, time: '7:37', name: 'Announcements', minor: true },
+  { t: 465, at: 32, ph: 50, time: '7:45', name: 'Morning Meeting', go: 'mm' },
+  { t: 480, at: 46, ph: 62, time: '8:00', name: 'Learning day', minor: true },
+  { t: 845, at: 74, ph: 83, time: '2:05', name: 'Ember', go: 'ember' },
+  { t: 863, at: 98, ph: 100, time: '2:23', name: 'Last buses', minor: true }
 ];
+const at = s => phone.matches ? s.ph : s.at;
 function burn(min) {
   if (min <= STOPS[0].t) return min >= 420 ? 0 : null;
   for (let i = 1; i < STOPS.length; i++) if (min <= STOPS[i].t) {
-    const a = STOPS[i - 1], b = STOPS[i]; return a.at + (b.at - a.at) * (min - a.t) / (b.t - a.t);
+    const a = STOPS[i - 1], b = STOPS[i]; return at(a) + (at(b) - at(a)) * (min - a.t) / (b.t - a.t);
   }
   return 100;
 }
+/* what a teacher needs next: Spark until announcements end, the meeting until class starts, then Ember */
+const leadAt = m => m < 462 ? 'spark' : m < 485 ? 'mm' : 'ember';
+/* _build/hub/previews.py names the pictures the same way */
+const shotOf = u => { const m = (u || '').match(/resources\/([^#?]+)\.html(?:#(\w+))?$/); return m && `./assets/hub/previews/${m[1].replaceAll('/', '_')}${m[2] ? '_' + m[2] : ''}.webp`; };
+const PERIOD = { spark: { time: '7:15', name: 'Morning Spark', ic: 'bolt' }, mm: { time: '7:45', name: 'Morning Meeting', ic: 'book-open-reader' }, ember: { time: '2:05', name: 'Ember', ic: 'fire-flame-curved' } };
 const phaseNow = m => m >= 430 && m < 465 ? 'spark' : m >= 465 && m < 480 ? 'mm' : m >= 835 && m < 870 ? 'ember' : null;
 
 const btn = (label, ic, url, extra = {}) => el('a', { cls: 'go', href: url, target: '_blank', rel: 'noopener', ...extra }, icon(ic), label);
 const line = (label, ic, url, extra = {}) => el('li', {}, el('a', { href: url, target: '_blank', rel: 'noopener', ...extra }, icon(ic), el('span', {}, label)));
-const isCypher = (k, d) => !d.mm && (/Friday Cypher/.test(d.spark?.row.textContent || '') || asDate(k).getUTCDay() === 5);
+const isCypher = (k, d) => /Cypher/.test(d.mm?.lesson || '') || !d.mm && (/Friday Cypher/.test(d.spark?.row.textContent || '') || asDate(k).getUTCDay() === 5);
 
-function card(kind, k, d, live) {
-  const e = d[kind], names = { spark: ['7:15', 'Morning Spark'], mm: ['7:45', 'Morning Meeting'], ember: ['2:05', 'Ember'] }[kind];
-  const cy = kind === 'mm' && isCypher(k, d);
-  const head = el('p', { cls: 'when' }, el('b', {}, names[0]), ' ', cy ? 'Friday Cypher' : names[1], live && el('span', { cls: 'now' }, 'Now'));
-  const box = (title, desc, main, list) => el('article', { cls: 'card c-' + kind + (live ? ' live' : ''), id: 'card-' + kind },
-    head, el('h3', {}, title), desc && el('p', { cls: 'desc' }, desc), main, list?.length ? el('ul', { cls: 'links' }, list) : null);
-
+function card(kind, k, d) {
+  const e = d[kind], P = PERIOD[kind], cy = kind === 'mm' && isCypher(k, d);
+  const box = (title, desc, main, list = [], url = null) => ({ kind, time: P.time, name: cy ? 'Friday Cypher' : P.name, ic: cy ? 'microphone-lines' : P.ic, title, desc, main, list, url });
   if (cy) return box('Time for Friday Cypher', 'Students report to the hallway once the announcement is made.',
-    el('button', { cls: 'go', type: 'button', onclick: () => switchTab('friday-cypher') }, icon('microphone-lines'), 'Open the Cypher run of show'), []);
+    el('button', { cls: 'go', type: 'button', onclick: () => switchTab('friday-cypher') }, icon('microphone-lines'), 'Open the Cypher scripts'));
   if (!e) return box('Nothing dated for this day', 'Choose another day above, or browse the full library.',
-    el('button', { cls: 'go', type: 'button', onclick: () => switchTab({ spark: 'morning-spark', mm: 'instructional-units', ember: 'ember' }[kind]) }, icon('folder-open'), 'Browse ' + names[1]), []);
+    el('button', { cls: 'go', type: 'button', onclick: () => switchTab({ spark: 'morning-spark', mm: 'instructional-units', ember: 'ember' }[kind]) }, icon('folder-open'), 'Browse ' + P.name));
 
   const re = { spark: /morning-spark-[^/]*\.html/, mm: /./, ember: /ember-[^/]*\.html/ }[kind];
   if (grade == null) {
     const all = e.bands.map(b => ({ b, a: linkIn(b.cell, re) })).filter(x => x.a);
-    return box(kind === 'spark' ? e.format : kind === 'mm' ? e.lesson : 'Pack up, watch, reflect', null,
-      el('div', { cls: 'bands' }, all.map(({ b, a }) => el('a', { cls: 'go', href: href(a), target: '_blank', rel: 'noopener', 'aria-label': `Present ${names[1]}, grades ${b.label}` }, b.label))), []);
+    return box(kind === 'spark' ? e.format : kind === 'mm' ? e.lesson : 'Pack up, watch, reflect', 'Open the file for your grade band.',
+      el('div', { cls: 'bands' }, all.map(({ b, a }) => el('a', { cls: 'go', href: href(a), target: '_blank', rel: 'noopener', 'aria-label': `Present ${P.name}, grades ${b.label}` }, b.label))), [], all[0] && href(all[0].a));
   }
   const b = forGrade(e, grade), a = b && linkIn(b.cell, re);
-  if (!a) return box('No ' + names[1] + ' file for ' + gName(grade), null, null, []);
+  if (!a) return box('No ' + P.name + ' file for ' + gName(grade), null, null);
   if (kind === 'spark') {
     const desc = clean((b.cell.querySelector(':scope > p, :scope > div') || {}).textContent);
     const base = href(a).split('#')[0], pdf = $$('a', e.sec).find(x => href(x) === base.replace('.html', '-student-pages.pdf'));
@@ -201,7 +217,7 @@ function card(kind, k, d, live) {
       pdf && line('Student pages', 'print', href(pdf)),
       guide && line('Teacher guide', 'book-open', href(guide)),
       line('Preview the whole week', 'eye', base + '#week')
-    ].filter(Boolean));
+    ].filter(Boolean), href(a));
   }
   if (kind === 'ember') {
     const vid = linkIn(b.cell, /youtu/), ps = $$('p', b.cell).map(p => clean(p.textContent).replace(/^Reflect:\s*/, ''))[0];
@@ -209,7 +225,7 @@ function card(kind, k, d, live) {
     return box(ps || 'Pack up, watch, reflect', vid && 'Video: ' + clean(vid.textContent), btn('Open the Ember board', 'play', href(a)), [
       pdf && line('Reflection slips', 'print', href(pdf)),
       vid && line('Test the video', 'video', href(vid))
-    ].filter(Boolean));
+    ].filter(Boolean), href(a));
   }
   const key = (href(a).match(/lesson-\d+-(\w+?)(?:-student-deck)?\.html/) || [])[1];
   let g = e.guide && href($('a', e.guide));
@@ -223,38 +239,60 @@ function card(kind, k, d, live) {
     g && line('Script for this lesson', 'book-open', g),
     pr && line('Print toolkit', 'print', href(pr) + (dayNo && /\/week-\d/.test(href(pr)) ? '#day-' + dayNo : '')),
     vrow(e.videos, 'Weekly video', 'video'), vrow(e.first5, 'First 5', 'hourglass-start'), ...extra
-  ].filter(Boolean));
+  ].filter(Boolean), href(a));
 }
 
-function choose(k) { pick = k; renderToday(); }
+/* on Cypher days the stage shows the run of show from the Friday Cypher page */
+const cypherRun = () => el('ol', { cls: 'runs' }, $$('#friday-cypher .mb-card-dark .grid > div').map(x => { const [t, n] = clean(x.children[0].textContent).split(' - '); return el('li', {}, el('b', {}, t), el('div', {}, el('strong', {}, n), el('span', {}, clean(x.children[1].textContent)))); }));
+const MORE = { spark: 'Pages and teacher guide', mm: 'Script, print pages, and videos', ember: 'Reflection slips and video' };
+function choose(k) { pick = k; lead = null; renderToday(); }
+/* the slide itself is the picture; a plain panel stands in when a week has none yet */
+function shot(c, cls) {
+  const none = () => el('span', { cls: cls + ' noshot', 'aria-hidden': 'true' }, icon(c.ic));
+  if (!shotOf(c.url)) return none();
+  const im = el('img', { src: shotOf(c.url), alt: '', width: 800, height: 450, onerror: () => box.replaceWith(none()) });
+  const box = el('a', { cls, href: c.url, target: '_blank', rel: 'noopener', tabindex: -1, 'aria-hidden': 'true' }, im);
+  return box;
+}
+const gradeSeg = after => el('div', { cls: 'seg grades', role: 'group', 'aria-label': 'Your grade' },
+  GRADES.map((g, i) => el('button', { type: 'button', 'data-k': 'g' + i, 'aria-pressed': String(grade === i), 'aria-label': gName(i), onclick: () => { setGrade(i); after?.(); } }, g)));
 function renderToday() {
   const root = $('#today-app'), n = now(), isToday = !!days[n.key] && pick === n.key;
   if (!dayKeys.length) { root.replaceChildren(el('p', {}, 'Open Morning Spark, Instructional Units, or Ember from the menu.')); return; }
   const d = days[pick], wk = mondayOf(pick), w = weeks[wk], wi = weekKeys.indexOf(wk);
   const next = dayKeys.find(x => x > n.key), cy = isCypher(pick, d);
-  const h1 = d.mm?.lesson || (cy ? 'Friday Cypher' : weekTitle(w));
-  const status = isToday ? 'Today, ' + longDay(pick)
-    : days[n.key] ? longDay(pick)
-    : `No lessons are dated today. ${next === pick ? 'Next up: ' : 'Showing '}${longDay(pick)}`;
+  const live = isToday ? phaseNow(n.min) : null, on = lead || (isToday ? leadAt(n.min) : 'mm');
+  const status = isToday ? 'Today' : days[n.key] ? null : next === pick ? 'No lessons today. Next up:' : 'No lessons today. Showing:';
   const focus = document.activeElement?.dataset?.k;
 
-  const gradeRow = el('div', { cls: 'seg grades', role: 'group', 'aria-label': 'Your grade' },
-    GRADES.map((g, i) => el('button', { type: 'button', 'data-k': 'g' + i, 'aria-pressed': String(grade === i), 'aria-label': gName(i), onclick: () => setGrade(grade === i ? null : i) }, g)));
-  const dayRow = el('div', { cls: 'seg days', role: 'group', 'aria-label': 'Day' },
-    [...w.days].sort().map(k => el('button', { type: 'button', 'data-k': 'd' + k, 'aria-pressed': String(k === pick), onclick: () => choose(k) },
-      el('span', {}, fmt(k, { weekday: 'short' })), el('b', {}, fmt(k, { day: 'numeric' })), k === n.key && el('i', { cls: 'dot', title: 'Today' }))));
+  const list = [...w.days].sort();
   const step = (dir, ic, label) => { const t = weekKeys[wi + dir]; return el('button', { cls: 'step', type: 'button', 'data-k': 's' + dir, 'aria-label': label, disabled: !t, onclick: () => choose([...weeks[t].days].sort()[0]) }, icon(ic)); };
+  const dayRow = el('div', { cls: 'seg days', role: 'group', 'aria-label': 'Day' }, step(-1, 'chevron-left', 'Previous week'),
+    list.map(k => el('button', { type: 'button', 'data-k': 'd' + k, 'aria-pressed': String(k === pick), 'aria-label': longDay(k) + (k === n.key ? ', today' : ''), onclick: () => choose(k) },
+      el('span', {}, fmt(k, { weekday: 'short' })), el('b', {}, fmt(k, { day: 'numeric' })), k === n.key && el('i', { cls: 'dot', title: 'Today' }))), step(1, 'chevron-right', 'Next week'));
   const sel = el('select', { id: 'week-pick', 'aria-label': 'Choose a week', 'data-k': 'week', onchange: ev => choose([...weeks[ev.target.value].days].sort()[0]) },
-    [...weekKeys].reverse().map(k => el('option', { value: k, selected: k === wk }, `${fmt(k, { month: 'short', day: 'numeric' })}: ${weekTitle(weeks[k])}`)));
+    [...weekKeys].reverse().map(k => el('option', { value: k, selected: k === wk }, `${[weekNo(weeks[k]), weekTitle(weeks[k])].filter(Boolean).join(': ')}`)));
 
-  const b = isToday ? burn(n.min) : null, live = isToday ? phaseNow(n.min) : null;
+  const b = isToday ? burn(n.min) : null;
   const match = el('div', { cls: 'match' + (b == null ? '' : ' lit') + (b === 100 ? ' out' : ''), style: `--b:${b ?? 0}%` },
     el('div', { cls: 'stick', 'aria-hidden': 'true' }, el('i', { cls: 'head' }), el('i', { cls: 'char' }), el('i', { cls: 'flame' })),
-    el('ol', {}, STOPS.map(s => {
-      const name = s.go === 'mm' && cy ? 'Friday Cypher' : s.name, inner = [el('b', {}, s.time), el('span', {}, name)];
-      return el('li', { style: `--at:${s.at}%`, cls: (s.minor ? 'minor' : '') + (s.at === 98 ? ' end' : s.at === 3 ? ' start' : '') + (live && live === s.go ? ' on' : '') },
-        s.go ? el('button', { type: 'button', onclick: () => $('#card-' + s.go).scrollIntoView({ block: 'center', behavior: 'smooth' }) }, inner) : inner);
+    el('ol', { cls: 'stops' }, STOPS.map(s => {
+      const inner = [el('b', {}, s.time), el('span', {}, s.go === 'mm' && cy ? 'Friday Cypher' : s.name)];
+      return el('li', { style: `--at:${s.at}%`, cls: (s.go ? 'go-' + s.go : 'minor') + (s.at === 98 ? ' end' : s.at === 3 ? ' start' : '') },
+        s.go ? el('button', { type: 'button', 'data-k': 'p' + s.go, 'aria-pressed': String(on === s.go), onclick: () => { lead = s.go; renderToday(); } }, inner) : inner);
     })));
+
+  const cards = Object.fromEntries(['spark', 'mm', 'ember'].map(k => [k, card(k, pick, d)]));
+  const c = cards[on], flag = live === on ? 'Now' : isToday && !lead && n.min < 863 ? 'Up next' : null;
+  const stageCard = el('section', { cls: 'lead k-' + on + (c.list.length > 3 ? ' long' : ''), id: 'card-' + on, 'aria-label': c.name },
+    on === 'mm' && cy ? cypherRun() : shot(c, 'shot'),
+    el('div', { cls: 'lead-body' }, el('p', { cls: 'when' }, el('b', {}, c.time), ' ', c.name, flag && el('span', { cls: 'now' }, flag)),
+      el('h2', { cls: 'h-title' + (c.title.length > 48 ? ' h-long' : '') }, c.title), c.desc && el('p', { cls: 'desc' }, c.desc), c.main, c.list.length ? el('ul', { cls: 'links' }, c.list) : null));
+  const rest = el('section', { cls: 'rest', 'aria-label': 'Also this day' }, ['spark', 'mm', 'ember'].filter(k => k !== on).map(k => { const r = cards[k];
+    return el('article', { cls: 'row k-' + k, id: 'card-' + k }, shot(r, 'thumb'),
+      el('div', {}, el('p', { cls: 'when' }, el('b', {}, r.time), ' ', r.name, live === k && el('span', { cls: 'now' }, 'Now')), el('h3', {}, r.title),
+        el('div', { cls: 'row-acts' }, r.url && grade != null ? btn('Present', 'play', r.url, { 'aria-label': 'Present ' + r.name }) : null,
+          el('button', { type: 'button', cls: 'more', 'data-k': 'm' + k, onclick: () => { lead = k; renderToday(); $('.lead').scrollIntoView({ block: 'nearest' }); $(`[data-k="p${k}"]`).focus({ preventScroll: true }); } }, r.url && grade != null ? MORE[k] : k === 'mm' && cy ? 'See the run of show' : r.url ? 'Choose your grade band' : 'Open')))); }));
 
   const links = [];
   if (grade != null) {
@@ -272,24 +310,23 @@ function renderToday() {
   root.replaceChildren(...[
     el('section', { cls: 'hero', 'aria-label': 'Choose your day' },
       el('div', { cls: 'hero-top' },
-        el('div', {}, el('p', { cls: 'status', role: 'status' }, status), el('h1', { cls: 'h-title' }, h1), el('p', { cls: 'sub' }, [weekNo(w), weekTitle(w)].filter(Boolean).join(': '))),
-        el('div', { cls: 'pickers' },
-          el('div', { cls: 'lab' }, grade == null ? 'Pick your grade. This device remembers it.' : 'Showing ' + gName(grade)), gradeRow,
-          el('div', { cls: 'weekrow' }, step(-1, 'chevron-left', 'Previous week'), sel, step(1, 'chevron-right', 'Next week')), dayRow)),
+        el('div', {}, el('p', { cls: 'status', role: 'status' }, status && el('span', {}, status), ' ', el('b', {}, longDay(pick))), el('div', { cls: 'weekpick' }, sel, icon('chevron-down'))),
+        dayRow),
+      grade == null ? el('div', { cls: 'askgrade' }, el('p', {}, el('b', {}, 'Which grade do you teach?'), ' This device remembers it.'), gradeSeg()) : null,
       match),
-    el('section', { cls: 'cards', 'aria-label': 'Deliver this day' }, ['spark', 'mm', 'ember'].map(k => card(k, pick, d, live === k))),
-    el('section', { cls: 'toolrow', 'aria-label': 'Live classroom tools' },
-      tool('t-red', 'stopwatch', 'Run the meeting', 'Six phases, 15 minutes, on the projector', openTimer),
-      tool('t-yel', 'comments', 'Pick a share prompt', 'By value and grade, big enough to read', openPrompts),
-      tool('t-ink', 'chalkboard', 'Make a message board', 'Type it once and project it', openBoard),
-      tool('t-wht', 'users-gear', 'Rehearse a scenario', 'Decide what you would say, then check', () => drill())),
+    stageCard, rest,
+    el('section', { cls: 'tools', 'aria-label': 'Live classroom tools' }, el('h2', {}, 'Tools for the projector'), el('div', { cls: 'toolrow' },
+      tool('', 'stopwatch', 'Run the meeting', 'Six phases, 15 minutes, on the projector', openTimer),
+      tool('', 'comments', 'Pick a share prompt', 'By value and grade, big enough to read', openPrompts),
+      tool('', 'chalkboard', 'Make a message board', 'Type it once and project it', openBoard),
+      tool('', 'users-gear', 'Rehearse a scenario', 'Decide what you would say, then check', () => drill()))),
     links.length ? el('section', { cls: 'prep' }, el('div', {}, el('h2', {}, 'Print and prep the week'), el('p', {}, `${weekTitle(w)}, ${fmt([...w.days].sort()[0], { month: 'long', day: 'numeric' })} to ${fmt([...w.days].sort().pop(), { month: 'long', day: 'numeric' })}`), offlineBtn(w)), el('ul', { cls: 'links' }, links)) : null
   ].filter(Boolean));
   if (focus) $(`[data-k="${focus}"]`, root)?.focus();
 }
 function setGrade(g) {
   grade = g; store.set('grade', g == null ? null : String(g));
-  $('#grade-chip').textContent = g == null ? 'Pick grade' : gName(g);
+  $('#grade-chip').textContent = chipText(g);
   applyGrade(); renderToday();
 }
 
@@ -336,7 +373,7 @@ function openWeek(body, open) { body.hidden = !open; body.previousElementSibling
   });
 });
 const bandTables = $$('.tab-content table').map(t => ({ t, cols: [...t.rows[0].cells].map(c => band(c.textContent)) })).filter(x => x.cols.filter(Boolean).length > 1);
-bandTables.forEach(({ t }) => { t.classList.add('bt'); const heads = [...t.rows[0].cells].map(c => clean(c.textContent)); [...t.rows].slice(1).forEach(r => [...r.cells].forEach((c, i) => c.dataset.l = heads[i] || '')); });
+bandTables.forEach(({ t }) => { t.classList.add('bt'); const heads = [...t.rows[0].cells].map(c => clean(c.textContent)); [...t.rows].slice(1).forEach(r => { let i = 0; [...r.cells].forEach(c => { c.dataset.l = c.colSpan > 1 ? '' : heads[i] || ''; c.classList.toggle('deck', !!band(heads[i] || '')); i += c.colSpan; }); }); });
 const bandCards = $$('#morning-spark section h3, #ember section h3, #instructional-units section h3').map(h => ({ a: h.closest('article') || h.closest('.grid > *'), b: band(h.textContent) })).filter(x => x.a && x.b);
 /* the unit tables link the K–2 script on every row; send a chosen grade to its own */
 const guides = $$('#instructional-units table a[href$="-k2"]').filter(a => /teacher-guide\.html#day-\d-k2$/.test(href(a))).map(a => ({ a, was: href(a) }));
@@ -348,10 +385,12 @@ function applyGrade() {
   guides.forEach(({ a, was }) => a.setAttribute('href', on && grade > 2 ? was.replace(/-k2$/, grade > 5 ? '-68' : '-35') : was));
   $$('.gradebar').forEach(g => {
     g.replaceChildren(grade == null ? el('span', {}, 'Showing every grade band.') : el('span', {}, on ? `Showing ${gName(grade)} only.` : 'Showing every grade band.'),
-      el('button', { type: 'button', onclick: () => { if (grade == null) { switchTab('today'); $('.grades button').focus(); } else { showAll = !showAll; applyGrade(); } } }, grade == null ? 'Pick your grade' : on ? 'Show all grades' : `Show ${gName(grade)} only`));
+      el('button', { type: 'button', onclick: () => { if (grade == null) gradePop(true); else { showAll = !showAll; applyGrade(); } } }, grade == null ? 'Pick your grade' : on ? 'Show all grades' : `Show ${gName(grade)} only`));
   });
 }
-['morning-spark', 'instructional-units', 'ember', 'culture-camp'].forEach(id => $('#' + id + ' section').before(el('div', { cls: 'gradebar' })));
+const sysCards = $$('#systems article .grid > div').map(a => ({ a, b: band(a.firstElementChild?.textContent) })).filter(x => x.b); bandCards.push(...sysCards);
+['morning-spark', 'instructional-units', 'ember', 'culture-camp', 'systems'].forEach(id => $('#' + id + ' section').before(el('div', { cls: 'gradebar' })));
+$('#systems section').before(el('nav', { cls: 'jump', 'aria-label': 'Jump to a system or procedure' }, $$('#systems article').map(a => el('a', { href: '#' + a.id, onclick: e => { e.preventDefault(); a.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, clean($('h3', a).textContent)))));
 
 /* ---------- search ---------- */
 const TOPICS = [['00-our-morning-meeting', 'Our Morning Meeting', 'relax breathe start here'], ['01-naming-my-feelings', 'Naming My Feelings', 'emotions mad sad'], ['02-calm-corner', 'Calm Corner', 'break upset regulate'], ['03-belly-breathing', 'Belly Breathing', 'calm regulate'], ['04-asking-for-a-break', 'Asking for a Break', 'running out leaving elopement'], ['05-grown-up-attention', 'Getting Grown-Up Attention', 'calling out interrupting'], ['06-fixing-it', 'Fixing It', 'repair sorry apology'], ['07-gentle-hands', 'Gentle Hands', 'hitting fighting pushing peers'], ['08-gentle-hands-grown-ups', 'Gentle Hands With Grown-Ups', 'hitting teacher'], ['09-things-stay-safe', 'Things Stay Safe', 'throwing objects'], ['10-school-words', 'School Words', 'profanity cursing language'], ['11-right-size-voice', 'Right-Size Voice', 'screaming yelling loud noise']];
@@ -543,17 +582,27 @@ $('#menu-btn').addEventListener('click', () => menu(!document.body.classList.con
 $('#scrim').addEventListener('click', () => menu(false));
 $$('[data-search]').forEach(b => b.addEventListener('click', openSearch));
 $$('[data-tabgo]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tabgo)));
-$('#grade-chip').addEventListener('click', () => { switchTab('today'); $('.grades').scrollIntoView({ block: 'center' }); ($('.grades [aria-pressed=true]') || $('.grades button')).focus(); });
+const pop = el('div', { id: 'grade-pop', hidden: true, role: 'dialog', 'aria-label': 'Choose your grade' }), chip = $('#grade-chip');
+$('.top').append(pop); chip.setAttribute('aria-expanded', 'false'); chip.setAttribute('aria-haspopup', 'dialog');
+function gradePop(open) {
+  pop.hidden = !open; chip.setAttribute('aria-expanded', String(open)); if (!open) return;
+  const done = () => { gradePop(false); chip.focus(); };
+  pop.replaceChildren(el('p', {}, 'Which grade do you teach?'), gradeSeg(done), grade == null ? '' : el('button', { type: 'button', cls: 'more', onclick: () => { setGrade(null); done(); } }, 'Show every grade band'));
+  ($('[aria-pressed=true]', pop) || $('button', pop)).focus();
+}
+chip.addEventListener('click', () => gradePop(pop.hidden));
+document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !chip.contains(e.target)) gradePop(false); });
+phone.addEventListener('change', renderToday);
 document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
   if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !stage.open)) { e.preventDefault(); if (!stage.open) openSearch(); }
-  if (e.key === 'Escape') { if (modal.classList.contains('open')) closeModal(); else menu(false); }
+  if (e.key === 'Escape') { if (!pop.hidden) { gradePop(false); chip.focus(); } else if (modal.classList.contains('open')) closeModal(); else menu(false); }
 });
 window.addEventListener('hashchange', fromHash); window.addEventListener('popstate', () => { if (!location.hash) switchTab('today', { push: false }); });
 
 const n0 = now();
 pick = days[n0.key] ? n0.key : dayKeys.find(k => k > n0.key) || (weekKeys.length ? [...weeks[weekKeys[weekKeys.length - 1]].days].sort()[0] : null);
-$('#grade-chip').textContent = grade == null ? 'Pick grade' : gName(grade);
+$('#grade-chip').textContent = chipText(grade);
 applyGrade(); renderToday();
 if (!fromHash()) switchTab('today', { push: false });
 let last = n0;

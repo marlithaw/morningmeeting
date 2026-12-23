@@ -126,6 +126,8 @@ rule, release rail groups, times, and order, Practice mode, the 2:05 auto start.
 **Today, search, and the week picker need no edits.** `assets/hub/hub.js` builds them from these three dated tables. Keep a date in
 the first cell of every row ("Mon Dec 14", "Monday December 14") and the band names as column headings. After adding the sections, run
 `python3 _build/hub/build.py` to rebuild the stylesheet (needs Node). `check_week.py` fails if either one is missed.
+Then run `python3 _build/hub/previews.py` (needs Playwright). It photographs the first screen of each new deck, and Today shows that picture beside
+the lesson. After revising a deck, remake its picture: `python3 _build/hub/previews.py --redo week-19`. `check_week.py` warns if one is missing.
 To see any moment on the Today page, open `index.html?now=2027-01-11T07:20`. Earlier weeks fold up by themselves.
 
 **Use the table classes from last week's section.** The Ember table was restyled once to match (1cf029f). The approved
