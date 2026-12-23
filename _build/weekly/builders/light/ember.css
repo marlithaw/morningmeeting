@@ -11,7 +11,8 @@
 .land .sun_{transform:translateY(calc(var(--dusk,0)*230px));transition:transform 2s linear}
 section.now{position:absolute;left:0;top:0;width:1090px;height:812px;display:flex;flex-direction:column;padding:34px 48px 0 56px}
 .nowhead{height:150px;display:flex;align-items:center;gap:30px;flex:none}
-.stitle .en{font-family:var(--d);font-weight:var(--dw);font-size:80px;line-height:1.04}
+.stitle .en{font-family:var(--d);font-weight:var(--dw);font-size:74px;line-height:1.06;white-space:nowrap}
+.k1 .stitle .en{font-size:66px}
 .stitle .es{font-size:32px}
 .em section.now{color:var(--ink)}.em.dim .nowhead{color:#fff}
 .timer{margin-left:auto;font:600 92px/1 Oswald,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -87,4 +88,5 @@ section.now{position:absolute;left:0;top:0;width:1090px;height:812px;display:fle
 .mode{display:none;font-size:15px;text-align:center}.practice .mode{display:block;color:var(--sun)}
 .em .days button{padding:0 9px;font-size:16px}
 #start{background:var(--red);padding:0 20px;white-space:nowrap}.started #start{display:none}
-@media (max-aspect-ratio:1/1){.em{overflow:auto}}
+.ph{display:none}
+@media (max-aspect-ratio:1/1){.ph{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;position:fixed;left:16px;right:16px;top:calc(56.25vw + 16px)}.ph button{min-height:60px;border-radius:14px;background:#3a312e;color:#fff;font:700 18px/1 Inter,sans-serif}.ph button+button{background:var(--red)}}

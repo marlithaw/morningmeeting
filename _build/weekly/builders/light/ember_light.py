@@ -90,6 +90,7 @@ def build(b, E, W4, OUT, SBL):
 <button id="more" aria-label="Teacher menu">{CH("M3 6h18M3 12h18M3 18h18")}</button><button aria-label="Previous step" id="prev">{CH("M15 4l-8 8 8 8")}</button><button class="nx" aria-label="Next step" id="next">{CH("M9 4l8 8-8 8")}</button></div></nav>
 <div id="menu" hidden><button aria-pressed="false" id="practice">Practice mode: off</button><button id="resetg">Reset groups</button><button id="fs">Full screen</button><a href="ember-{b}-reflection-slips.pdf">Reflection slips (PDF)</a><a href="teacher-guide.html">Teacher guide</a><a href="index.html">Week package</a></div>
 </div>
+<div class="ph"><button onclick="document.getElementById('prev').click()">Back</button><button onclick="document.getElementById('next').click()">Next step</button></div>
 <script>const EMBER={json.dumps(new, ensure_ascii=False)};
 {js}
 </script></body></html>'''
