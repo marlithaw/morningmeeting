@@ -155,3 +155,23 @@ Do the visual check where those load, and say plainly when a visual check has no
 Work on a branch. Commit drafts as "draft, not published". Open a PR that lists the inputs used, the missing inputs,
 and the WARN lines that remain. After approval: one "Publish approved Week N / Week M ..." commit, rebuild the ZIP,
 re-run the checks, merge, then do the live check.
+
+## One Light design (January 2027 on)
+
+`_build/weekly/builders/light/` renders the same weekly content files (`content_mm_wN.py`, `content_se_wN.py`) in the One Light design.
+Spark is sunrise yellow, Morning Meeting is Matchbook red, Ember is dusk, and one strip of light along the bottom shows time and progress on all three.
+
+```
+MMWEEK=19 python3 _build/weekly/builders/light/build_light.py                      # writes to preview/
+MMWEEK=19 OUTROOT=resources python3 _build/weekly/builders/light/build_light.py    # writes into resources/
+```
+
+- **Unchanged:** six phases and their minutes, grade bands, English and Spanish copy, IXL panel at the top right (K–1 and grade 2 read a book),
+  dismissal wording, groups, times, and release order. Ember reads those from the approved Week 4 board and stops if that file changes.
+- **Files:** `light.css` and `light.js` (stage, pacing, breathing, video, voting, beat, read-aloud, teacher window), `ember.css`, `rig.py` (students),
+  `picks_wN.py` (optional Lee & Tee art for K–2 and for Spark, and short Would You Rather labels in both languages). Missing picks fall back by icon.
+- **IXL:** codes come from the saved `ixl-week-K-source.json` in the week's folder, or from the file named in `IXL_JSON`. Codes are never made up.
+- **Craft days** (`CRAFT_DAYS`) and themed weeks still use `build_mm.py` and `build_se.py`. Package pages, PDFs, and the ZIP still come from `build_pkg.py`; build the ZIP last.
+- **Hub:** the Today launchpad reads the weekly tables already on `index.html`, so step 4 above is all it needs.
+  `python3 _build/weekly/builders/light/install_hub.py` reinstalls it if `index.html` is ever rebuilt.
+- **Look for overflow:** type shrinks to fit when copy runs long. If a slide looks small, shorten the copy.
