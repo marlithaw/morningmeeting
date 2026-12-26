@@ -34,7 +34,7 @@ RECURRING = {
 }
 MM_BANDS = ['k2', '35', '68']
 # The opening video on each band's Welcome slide (keep in step with OPENERS in builders/build_mm.py). Bands not listed open with the original.
-OPENERS = {'68': 'first-five/sixty-6-8.mp4'}
+OPENERS = {'35': 'first-five/chain-reaction-3-5.mp4', '68': 'first-five/sixty-6-8.mp4'}
 SE_BANDS = ['k1', '23', '45', '68']
 SE_BAND_LABELS = ['K–1', '2–3', '4–5', '6–8']
 PHASES = ['Regulate', 'Orient', 'Connect', 'Practice', 'Commit', 'Transition']

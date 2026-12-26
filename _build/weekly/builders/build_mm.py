@@ -13,7 +13,7 @@ WIN = globals().get('WINTER', False)
 FIRST5 = 'https://canva.link/bhu6ll009tiusud'
 # The opening video for each band (resources/first-five/). A band without its own film opens with the original.
 # Add a band here as (file, title) and every new week picks it up. The originals stay linked on every page.
-OPENERS = {'68': ('sixty-6-8.mp4', 'Sixty')}
+OPENERS = {'35': ('chain-reaction-3-5.mp4', 'Chain Reaction'), '68': ('sixty-6-8.mp4', 'Sixty')}
 BANDNAME = {'k2': 'K–2', '35': '3–5', '68': '6–8'}
 def opener(band): return '../first-five/' + OPENERS[band][0] if band in OPENERS else FIRST5
 def opener_links(base='../first-five/', sep='', cls=''):
