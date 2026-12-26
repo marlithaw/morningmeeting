@@ -63,7 +63,8 @@ Lesson standard (Weeks 10 and 11): a Welcome ready screen, then six phases total
 Regulate 2 · Orient 2 · Connect 3 (See It 2 + Name It 1) · Practice 3 · Commit 3 · Transition 2. Use the Week 11
 screen eyebrow `Week N · <Day Month D> · <Phase> · <time>`. Every screen has presenter notes: script, model or worked
 response, look for, access supports. Each deck links back to the unit hub, its teacher-guide anchor, and its printable,
-and it carries the Do Now – First 5 link.
+and its Welcome slide opens that band's own First Five film (`OPENERS` in `builders/build_mm.py`; files in `resources/first-five/`).
+A band without its own film opens with the original. The originals (Relax and Excite) stay linked on every page.
 
 ## 3. Spark/Ember package (`resources/spark-ember/week-M-slug/`)
 

@@ -11,6 +11,13 @@ OUT = f'{REPO}/{os.environ.get("OUTROOT", "preview")}/{SLUG}'
 import winter
 WIN = globals().get('WINTER', False)
 FIRST5 = 'https://canva.link/bhu6ll009tiusud'
+# The opening video for each band (resources/first-five/). A band without its own film opens with the original.
+# Add a band here as (file, title) and every new week picks it up. The originals stay linked on every page.
+OPENERS = {'68': ('sixty-6-8.mp4', 'Sixty')}
+BANDNAME = {'k2': 'K–2', '35': '3–5', '68': '6–8'}
+def opener(band): return '../first-five/' + OPENERS[band][0] if band in OPENERS else FIRST5
+def opener_links(base='../first-five/', sep='', cls=''):
+    return ''.join(f'<a{cls} href="{base}{f}" target="_blank" rel="noopener">{"▶ " if cls else ""}{BANDNAME[b]} · {t}</a>{sep}' for b, (f, t) in OPENERS.items())
 RELAX_V = 'https://marlithaw.github.io/CC-Teacher_Edition/resources/videos/relax.mp4'
 EXCITE_V = 'https://marlithaw.github.io/CC-Teacher_Edition/resources/videos/excite.mp4'
 F5_EXCITE = 'https://canva.link/jvexkr9edw021uy'
@@ -108,7 +115,7 @@ def lesson(day, band):
     S = []
     # 1 Welcome
     body = (f'<h1>{e(title_en)}{es(title_es)}</h1><p class="lede">{e(D["welcome"][0])}{es(D["welcome"][1])}</p>'
-            f'<div class="titlerow">{img(D["hero"], "hero-img icon")}' + (f'<a class="vid" target="_blank" rel="noopener" href="{PARTY[band]}">▶ Winter Break Party</a>' if WIN else f'<a class="vid" target="_blank" rel="noopener" href="{FIRST5}">▶ Watch the First 5</a>') + '</div>')
+            f'<div class="titlerow">{img(D["hero"], "hero-img icon")}' + (f'<a class="vid" target="_blank" rel="noopener" href="{PARTY[band]}">▶ Winter Break Party</a>' if WIN else f'<a class="vid" target="_blank" rel="noopener" href="{opener(band)}">▶ Watch the First 5</a>') + '</div>')
     S.append(slide('red', band, f'Welcome: {title_en}', f'{title_en}. {D["welcome"][0]}', f'{title_es}. {D["welcome"][1]}', eb('Welcome · ready screen'), body, day, 1))
     # 2 Regulate
     r3 = D['reg3']
@@ -323,9 +330,9 @@ def page(title, kicker_sub, h1, sub, main):
 
 REC = ('<section class="section" id="weekly-videos"><h2>Weekly Videos &amp; Do Now – First 5</h2><div class="grid two"><article class="card"><div class="meta">Weekly Videos</div><h3>Relax &amp; Excite</h3><div class="actions">'
        f'<a class="btn small " href="{RELAX_V}" target="_blank" rel="noopener">▶ Relax</a><a class="btn small yellow" href="{EXCITE_V}" target="_blank" rel="noopener">▶ Excite</a></div></article>'
-       '<article class="card"><div class="meta">Do Now – First 5</div><h3>Relax &amp; Excite</h3><div class="actions">'
+       '<article class="card"><div class="meta">Do Now – First 5</div><h3>Opening videos</h3><div class="actions">' + opener_links(cls=' class="btn small "') +
        f'<a class="btn small " href="{FIRST5}" target="_blank" rel="noopener">▶ Relax</a><a class="btn small yellow" href="{F5_EXCITE}" target="_blank" rel="noopener">▶ Excite</a></div></article></div></section>')
-RECROW = f'<h4>Weekly Videos</h4><a href="{RELAX_V}">Relax</a> · <a href="{EXCITE_V}">Excite</a><h4>Do Now – First 5</h4><a href="{FIRST5}">Relax</a> · <a href="{F5_EXCITE}">Excite</a>'
+RECROW = f'<h4>Weekly Videos</h4><a href="{RELAX_V}">Relax</a> · <a href="{EXCITE_V}">Excite</a><h4>Do Now – First 5</h4>{opener_links(sep=" · ")}<a href="{FIRST5}">Relax</a> · <a href="{F5_EXCITE}">Excite</a>'
 
 def index():
     cards = ''

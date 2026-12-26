@@ -95,6 +95,8 @@ def write_pdf(name, pages):
 
 # ---------------- package page / teacher guide ----------------
 RELAX_V = 'https://marlithaw.github.io/CC-Teacher_Edition/resources/videos/relax.mp4'
+import build_mm as _MM
+OPENLINKS = _MM.opener_links('https://marlithaw.github.io/morningmeeting/resources/first-five/')
 EXCITE_V = 'https://marlithaw.github.io/CC-Teacher_Edition/resources/videos/excite.mp4'
 TH = 'class="px-3 py-4 text-left align-top"'
 SPARK_SUM = {'mon': SPARK_MON}
@@ -170,7 +172,7 @@ def package():
         '<h3>When behavior gets in the way</h3><p>Correct privately and briefly, with proximity and the expectation: “Do Now first, then IXL.” Offer a frame instead of an explanation to a student who has not started. Do not hold a student out of the reveal or Morning Meeting to finish the Do Now, and do not use LiveSchool deductions for Level 1 behavior.</p></section>')
     body = (f'<body><header><p>MATCHBOOK · WEEK {SE_WEEK} · {RANGE.upper()}, {YEAR}</p><h1>{THEME[0]}</h1><div>{e(HEADER_SUB)}</div></header><main>'
             f'<section><h2>Deliver this week</h2>{files}{ember_table()}</section>'
-            f'<section><h2>Weekly Videos &amp; Do Now – First 5</h2><strong>Weekly Videos:</strong> <a href="{RELAX_V}">Relax</a><a href="{EXCITE_V}">Excite</a><br/><strong>Do Now – First 5:</strong> <a href="https://canva.link/bhu6ll009tiusud">Relax</a><a href="https://canva.link/jvexkr9edw021uy">Excite</a><br/></section>'
+            f'<section><h2>Weekly Videos &amp; Do Now – First 5</h2><strong>Weekly Videos:</strong> <a href="{RELAX_V}">Relax</a><a href="{EXCITE_V}">Excite</a><br/><strong>Do Now – First 5:</strong> {OPENLINKS}<a href="https://canva.link/bhu6ll009tiusud">Relax</a><a href="https://canva.link/jvexkr9edw021uy">Excite</a><br/></section>'
             f'<section><h2>Morning Spark · Week at a glance</h2>{spark_table()}</section>'
             f'<section><h2>Ember · Daily video + reflection</h2>{ember_table()}</section>{guide}'
             + ''.join(band_keys(b) for b in SBANDS) +

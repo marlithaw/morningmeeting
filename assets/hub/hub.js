@@ -234,10 +234,17 @@ function card(kind, k, d) {
   const extra = $$('a', b.cell).slice(1).map(x => line(clean(x.textContent), 'hand-holding-heart', href(x)));
   const vids = (cell, name) => cell && $$('a', cell).map(x => el('a', { href: href(x), target: '_blank', rel: 'noopener', 'aria-label': name + ' ' + clean(x.textContent) }, clean(x.textContent)));
   const vrow = (cell, name, ic) => cell && el('li', { cls: 'pair' }, icon(ic), el('span', {}, name), vids(cell, name));
+  // a link with data-bands is one band's opening video; the originals stay one row below it
+  const f5rows = cell => {
+    if (!cell) return [];
+    const mine = $$('a[data-bands]', cell).filter(x => covers(band(x.dataset.bands), grade)), old = $$('a:not([data-bands])', cell);
+    const row = (list, name, ic, say) => list.length && el('li', { cls: 'pair' }, icon(ic), el('span', {}, name), list.map(x => el('a', { href: href(x), target: '_blank', rel: 'noopener', 'aria-label': say + ' ' + clean(x.textContent) }, clean(x.textContent.replace(/^.*·/, '')))));
+    return [row(mine, 'First 5', 'hourglass-start', 'First 5'), row(old, mine.length ? 'Original First 5' : 'First 5', mine.length ? 'clock-rotate-left' : 'hourglass-start', 'Original First 5')].filter(Boolean);
+  };
   return box(e.lesson, 'Six phases, 15 minutes.', btn('Present the lesson', 'play', href(a)), [
     g && line('Script for this lesson', 'book-open', g),
     pr && line('Print toolkit', 'print', href(pr) + (dayNo && /\/week-\d/.test(href(pr)) ? '#day-' + dayNo : '')),
-    vrow(e.videos, 'Weekly video', 'video'), vrow(e.first5, 'First 5', 'hourglass-start'), ...extra
+    vrow(e.videos, 'Weekly video', 'video'), ...f5rows(e.first5), ...extra
   ].filter(Boolean), href(a));
 }
 
