@@ -9,7 +9,11 @@ LAP = ('<svg viewBox="0 0 320 270" aria-hidden="true"><path d="M30 206h260v26H30
 SEAT = lambda: '<svg viewBox="0 0 320 270" aria-hidden="true"><g transform="translate(160,292) scale(1.18)">' + rig.head(-150, rig.SKIN[1], 'locs', 'smile') + '<path d="M-44 -30Q-48 -112 -14 -116 Q0 -104 14 -116 Q48 -112 44 -30Z" fill="#1F8A8A"/><path d="M14 -116Q48 -112 44 -30H14Q28 -80 14 -116Z" fill="#17686a"/></g><path d="M26 214h268v22H26z" fill="#A9743F"/><path d="M26 214h268v7H26z" fill="#C98F5C"/><path d="M50 236v34M270 236v34" stroke="#1D1817" stroke-width="10"/><ellipse cx="128" cy="210" rx="26" ry="10" fill="#98613A"/><ellipse cx="190" cy="210" rx="26" ry="10" fill="#7A4A2A"/></svg>'
 BOOK = '<svg viewBox="0 0 200 160" aria-hidden="true"><path d="M100 40Q60 14 14 26v104q46-12 86 14 40-26 86-14V26q-46-12-86 14z" fill="#fff"/><path d="M100 40Q140 14 186 26v104q-46-12-86 14z" fill="#f0e4da"/><path d="M100 40v104" stroke="#1D1817" stroke-width="5"/><path d="M34 52q26-4 48 8M34 76q26-4 48 8M118 60q22-12 48-8M118 84q22-12 48-8" stroke="#E21C24" stroke-width="6" stroke-linecap="round" fill="none"/></svg>'
 DRAW = '<svg viewBox="0 0 200 160" aria-hidden="true"><rect x="22" y="22" width="126" height="124" fill="#fff"/><circle cx="64" cy="62" r="18" fill="#FFD34E"/><path d="M22 146l40-46 28 26 24-22 34 42z" fill="#1F8A8A"/><path d="M104 104L172 22l18 15-68 82-24 10z" fill="#E21C24"/><path d="M172 22l18 15 6-8-17-15z" fill="#FF7A3C"/><path d="M104 104l18 15-24 10z" fill="#1D1817"/></svg>'
+FJS = '''/* grades 6 to 8: the breathing film stands in when the day's video will not play */
+{const v=document.getElementById('bfilm'),d=document.getElementById('breathe'),f=()=>{if(!d.hidden&&d.offsetParent)v.play().catch(()=>{});else v.pause()};v.onerror=()=>v.remove();new MutationObserver(f).observe(d,{attributes:true});new MutationObserver(f).observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['data-step']})}
+'''
 PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5v19l16-9.5z" fill="currentColor"/></svg>'
+FILM = '<video class="film" id="bfilm" preload="none" playsinline loop poster="../../breathing/box-breathing-court.jpg" src="../../breathing/box-breathing-court.mp4" aria-label="Box breathing"></video>'
 CH = lambda d: f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
@@ -72,7 +76,7 @@ def build(b, E, W4, OUT, SBL):
 <div class="nowhead"><div class="stitle" id="stepTitle"></div><div class="timer" id="timer"><b id="tleft">3:00</b></div></div>
 <div class="body">
 <div class="vcol"><div class="vidwrap"><div class="vid" id="vid"></div>
-<div class="breathe" hidden id="breathe"><div class="orb"></div><div class="bcue"><div class="in">{bi("Breathe in")}</div><div class="out">{bi("Breathe out")}</div></div></div></div>
+<div class="breathe" hidden id="breathe">{FILM if b == "68" else ""}<div class="orb"></div><div class="bcue"><div class="in">{bi("Breathe in")}</div><div class="out">{bi("Breathe out")}</div></div></div></div>
 <div class="vside"><div class="v0"><b>0</b><span class="en">Voice 0</span><span class="es" lang="es">Voz 0</span></div><button id="planb">Won’t play? Breathe</button><a id="vopen" rel="noopener" target="_blank">Open in YouTube</a></div>
 <div class="vt"><span id="vtitle"></span><span id="vchan"></span></div><p id="video-bridge"></p></div>
 <div class="pane p0"><div class="packs"><div class="pc">{PACK}{bi("Put your things") if any(x.startswith("Put your things") for x, _ in re.findall(r'<span class="en">([^<]*)</span><span class="es">([^<]*)</span>', main)) else bi("Get your things")}</div><div class="pc">{LAP}{bi("Chromebook closed")}</div><div class="pc">{SEAT()}{bi("Stay in your seat") if "Stay in your seat." in main else bi("Get your things")}</div></div></div>
@@ -93,5 +97,5 @@ def build(b, E, W4, OUT, SBL):
 <div class="ph"><button onclick="document.getElementById('prev').click()">Back</button><button onclick="document.getElementById('next').click()">Next step</button></div>
 <script>const EMBER={json.dumps(new, ensure_ascii=False)};
 {js}
-</script></body></html>'''
+{FJS if b == '68' else ''}</script></body></html>'''
     open(f'{OUT}/ember-{b}.html', 'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ember {SBL[b]} · {E.RANGE} · {E.THEME[0]}</title><link rel="stylesheet" href="shared/light.css"><link rel="stylesheet" href="shared/ember.css"></head>{body}')

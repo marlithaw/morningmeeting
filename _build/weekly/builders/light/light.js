@@ -89,6 +89,7 @@ function enter(s, stepped) {
   const z = $('[data-zoom]', s); if (z && !(stepped && beat > 0)) zoom(z, s); else if (z && beat > 0) { cancelAnimationFrame(z._raf); z.setAttribute('viewBox', z.dataset.to) }
 }
 function breathe(s) {
+  const film = $('.film', s); if (film) return play(film, s);
   const cue = $('.cue', s), num = $('.num', s), dots = $$('.rounds i', s);
   const put = (en, es) => { cue.firstElementChild.textContent = en; cue.lastElementChild.textContent = es };
   s.classList.remove('in');
@@ -99,6 +100,17 @@ function breathe(s) {
     s.classList.toggle('in', c < 4); if (c === 0) put('Breathe in', 'Inhala'); if (c === 4) put('Breathe out', 'Exhala'); if (num) num.textContent = c % 4 + 1;
     dots.forEach((d, j) => d.classList.toggle('lit', j < r || (j === r && c >= 4))); n++ };
   go(); every(1000, () => beat === 1 && go());
+}
+/* grades 6 to 8: the breathing film. If it cannot load, the slide says so and the teacher leads the breaths */
+function play(v, s) {
+  const cue = $('.cue', s), put = (en, es) => { cue.firstElementChild.textContent = en; cue.lastElementChild.textContent = es };
+  s.classList.toggle('rolling', beat === 1);
+  if (beat === 0) { v.pause(); try { v.currentTime = 0 } catch (e) {} v.load(); put('Get ready to breathe', 'Prepárate para respirar'); return }
+  if (beat >= 2) { v.pause(); v.load(); put(s.dataset.end, s.dataset.endes); return }
+  const slow = () => { s.classList.remove('rolling'); put('Breathe in slowly. Breathe out slowly.', 'Inhala despacio. Exhala despacio.') };
+  v.muted = popup; v.onended = () => { if (cur() === s && beat === 1) { beat = 2; paint(); enter(s, true); tell() } }; v.onerror = slow;
+  onLeave(() => { v.pause(); v.onended = v.onerror = null });
+  v.play().catch(() => { v.muted = true; v.play().catch(e => { if (e.name !== 'AbortError') slow() }) });
 }
 function partners(d) {
   const P = [...d.children], st = Date.now();

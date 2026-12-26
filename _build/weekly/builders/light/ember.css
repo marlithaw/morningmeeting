@@ -90,3 +90,7 @@ section.now{position:absolute;left:0;top:0;width:1090px;height:812px;display:fle
 #start{background:var(--red);padding:0 20px;white-space:nowrap}.started #start{display:none}
 .ph{display:none}
 @media (max-aspect-ratio:1/1){.ph{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;position:fixed;left:16px;right:16px;top:calc(56.25vw + 16px)}.ph button{min-height:60px;border-radius:14px;background:#3a312e;color:#fff;font:700 18px/1 Inter,sans-serif}.ph button+button{background:var(--red)}}
+.breathe .film{z-index:2}
+/* three or more groups still waiting to be tapped: names only, so nothing overlaps */
+.groups:has(.g.now~.g.now~.g.now) .g.now{flex:1.15;gap:0 12px}.groups:has(.g.now~.g.now~.g.now) .g.now .gw{display:none}
+.groups:has(.g.now~.g.now~.g.now) .g.now .gn .en{font-size:25px}.groups:has(.g.now~.g.now~.g.now) .g.now .gt{font-size:36px}.groups:has(.g.now~.g.now~.g.now) .g.now .now{font-size:18px;padding:5px 12px}

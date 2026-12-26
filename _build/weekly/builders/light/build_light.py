@@ -69,6 +69,9 @@ def pic(out, name, alt='', cls=''):
 ICON_PIC = {'heart': 'ff_proud', 'eye': 'ff_notice', 'speech': 'gm_words', 'hand': 'fistbump', 'lungs': 'bb_belly', 'clock': 'ab_timer', 'seat': 'cc_breathe', 'stop': 'sw_stop',
             'adult': 'c_grownup', 'walk': 'to_corner', 'friends': 'high_five', 'kindwords': 'sw_sorry', 'please': 'ga_hand', 'blocks': 'building', 'ball': 'ball', 'book': 'cc_book',
             'pencil': 'ts_draw', 'ear': 'rv_talk', 'fix': 'ft_help', 'join': 'handing', 'home': 'leave', 'circle': 'mm_circle', 'quiet': 'rv_s2', 'hands': 'kiara_hi5'}
+# Breathing films for grades 6 to 8 (resources/breathing, drawn by breathing_films.py). They alternate by day; picks_wN.py can set FILM = {day: name}.
+FILMS = {'4-7-8-city': ('4-7-8 breathing', 'Respiración 4-7-8', '50% 50%'), 'box-breathing-court': ('Box breathing', 'Respiración en cuadro', '50% 0')}
+film_for = lambda day: getattr(P, 'FILM', {}).get(day) or list(FILMS)[(day + 1) % 2]
 CASTNAMES = {'Malik': (0, 'fade', '#2B6CB0'), 'Ava': (5, 'ponytail', '#D53F8C'), 'Sofia': (3, 'braids', '#2F855A'), 'Andre': (1, 'locs', '#1F8A8A'), 'Jordan': (4, 'fade', '#E21C24'),
              'Isaiah': (1, 'curly', '#2B6CB0'), 'Brianna': (0, 'puffs', '#7B4FBF'), 'Camila': (3, 'ponytail', '#F2A007'), 'Nadia': (2, 'hijab', '#1F8A8A')}
 
@@ -146,6 +149,10 @@ def mm_lesson(day, band):
     r3 = D['reg3']
     who = '<img class="kid" src="shared/breathe.png" alt="Tee sits and breathes with a hand on his belly">' if k2 else '<div class="num" aria-hidden="true"></div>'
     body = f'<div class="halo"></div><div class="glow"></div>{who}<h2>{two(("Breathe and settle", "Respira y cálmate"))}</h2><div class="rounds" aria-hidden="true"><i></i><i></i><i></i></div><div class="cue"><div class="d"></div><div class="es" lang="es"></div></div>'
+    if band == '68':
+        fk = film_for(day); fn = FILMS[fk]; V = f'../breathing/{fk}'
+        body = (f'<video class="film" preload="metadata" playsinline poster="{V}.jpg" src="{V}.mp4" style="object-position:{fn[2]}" aria-label="{fn[0]}: a light leads each breath in, hold and breath out"></video>'
+                f'<div class="veil"></div><h2>{two(fn[:2])}</h2><div class="cue"><div class="d"></div><div class="es" lang="es"></div></div>')
     s('Regulate', 2, 'Regulate: Breathe and Settle', f'Breathe and settle. Breathe in slowly. Breathe out slowly. {r3[0]}.', f'Respira y cálmate. Inhala despacio. Exhala despacio. {r3[1]}.', body, 'breath dark', 2, 0, f' data-end="{a(r3[0])}" data-endes="{a(r3[1])}"')
     # Orient
     t, oi = X['target'], X['oitems']
@@ -207,6 +214,9 @@ def mm_lesson(day, band):
             f'<div class="next dark" data-fit>{two(tp)}</div>')
     s('Transition', 2, f'Transition: {th[0]}', f'{th[0]}. {tp[0]} {tl[0]}', f'{th[1]}. {tp[1]} {tl[1]}', body, 'out red')
     notes = [note(hh, tt, sc) for (hh, tt), sc in zip(M.notes_for(day, band), SCREEN)]
+    if band == '68':
+        fn = FILMS[film_for(day)][0]; hh, tt = M.notes_for(day, band)[1]; a0 = 'Breathe in slowly. Breathe out slowly.” Model three comfortable breaths.'; assert a0 in tt
+        notes[1] = note(hh, tt.replace(a0, f'Follow the light.” Breathe along with the film so students see you do it. If holding feels uncomfortable for anyone, they skip the hold and breathe slowly.').replace('read the third card aloud', 'read the last line aloud'), f'Press Next to play {fn}. It has sound, lasts about 90 seconds, and stops by itself. Press Next again to move on sooner.')
     who = f'<div class="who">Morning Meeting<small>{e(dl)} · {C.BANDGRADES[band]}</small></div>'
     track = ''.join(f'<button class="seg" data-ph="{p}" data-min="{m}" style="flex:{m}">{p}<i></i></button>' for p, m in PH)
     links = [('Week hub', 'index.html'), ('Printable toolkit', f'printables-{band}.html#day-{num}'), ('Teacher guide', f'teacher-guide.html#day-{num}-{band}')]
@@ -362,6 +372,9 @@ if __name__ == '__main__':
     os.makedirs(SEOUT, exist_ok=True); shared(SEOUT)
     for b in E.SBANDS: spark(b)
     import ember_light
+    os.makedirs(f'{ROOT}/breathing', exist_ok=True)
+    for f in os.listdir(f'{REPO}/resources/breathing'):
+        if not os.path.exists(f'{ROOT}/breathing/{f}'): shutil.copy(f'{REPO}/resources/breathing/{f}', f'{ROOT}/breathing/{f}')
     for b in E.SBANDS: ember_light.build(b, E, W4, SEOUT, SBL)
     json.dump(SNAP, open(f'{SEOUT}/ixl-week-{E.IXL_WEEK}-source.json', 'w'), ensure_ascii=False, indent=1)
     print('One Light built:', MMOUT, SEOUT)

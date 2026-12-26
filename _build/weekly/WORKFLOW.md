@@ -175,3 +175,5 @@ MMWEEK=19 OUTROOT=resources python3 _build/weekly/builders/light/build_light.py 
 - **Hub:** the Today launchpad reads the weekly tables already on `index.html`, so step 4 above is all it needs.
   `python3 _build/weekly/builders/light/install_hub.py` reinstalls it if `index.html` is ever rebuilt.
 - **Look for overflow:** type shrinks to fit when copy runs long. If a slide looks small, shorten the copy.
+- **Breathing films (6–8):** Regulate plays an original film from `resources/breathing/`: 4-7-8 on odd days, box breathing on even days. Set `FILM = {day: name}` in `picks_wN.py` to choose.
+  If the film cannot load, the slide leads slow breathing in words. Ember 6–8 plays box breathing when the day's video will not.
