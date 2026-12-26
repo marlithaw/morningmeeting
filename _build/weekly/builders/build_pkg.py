@@ -175,7 +175,11 @@ def package():
             f'<section><h2>Ember · Daily video + reflection</h2>{ember_table()}</section>{guide}'
             + ''.join(band_keys(b) for b in SBANDS) +
             f'<section id="photo-credits"><h2>Media credits</h2><p>Illustrations are original drawings. IXL codes: IXL at Home, Week {IXL_WEEK}. Ember videos play from YouTube; each channel is credited in the tables above.</p></section></main></body></html>')
-    doc = headcss + body
+    printcss = ('<style>@media print{main{padding:12px 0!important;max-width:none}section{padding:14px!important}.scroll{overflow:visible!important}'
+                'table,.vt{min-width:0!important;width:100%!important;table-layout:fixed;font-size:11px!important}th:first-child{width:13%}'
+                'td,th{padding:6px 5px!important;overflow-wrap:break-word}.vt td,table td p,table td a,.vt td a{font-size:11px!important}'
+                'table a,.vt td a{padding:4px 6px!important;margin:2px 0!important}tr{break-inside:avoid}thead{display:table-header-group}h2,h3{break-after:avoid}p{orphans:3;widows:3}}</style>')
+    doc = headcss.replace('</head>', printcss + '</head>') + body
     for f in ('index.html', 'teacher-guide.html'):
         open(f'{OUT}/{f}', 'w').write(doc)
     subprocess.run(['node', '-e', f'''const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://{OUT}/teacher-guide.html');await p.waitForTimeout(400);await p.pdf({{path:'{OUT}/teacher-guide.pdf',format:'Letter',printBackground:true,margin:{{top:'0.5in',bottom:'0.5in',left:'0.5in',right:'0.5in'}}}});await b.close()}})()'''], check=True)
