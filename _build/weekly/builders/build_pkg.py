@@ -12,7 +12,8 @@ from build_se import OUT, W4, icon100, MMREL
 from build_se import CR, photo_svg, wyr_svg, PHOTO_VB
 e = lambda s: html.escape(s, quote=False)
 
-FOOT = f'Week {SE_WEEK} | {THEME[0]} | {RANGE}, 2026'
+YEAR = 2026 if RANGE.split()[0] in ('August', 'September', 'October', 'November', 'December') else 2027   # 2026-27 school year
+FOOT = f'Week {SE_WEEK} | {THEME[0]} | {RANGE}, {YEAR}'
 CSS = '''@font-face{font-family:Oswald;src:url(shared/c92b62da7f9d.woff2)}@font-face{font-family:Andika;src:url(shared/95ae4c899373.woff2)}@font-face{font-family:Andika;font-weight:700;src:url(shared/4591e06d5206.woff2)}
 @page{size:letter;margin:.45in}*{box-sizing:border-box}body{margin:0;font-family:Andika,sans-serif;color:#232323}
 .pg{height:10.05in;display:flex;flex-direction:column;page-break-after:always;position:relative}.pg:last-child{page-break-after:auto}
@@ -167,7 +168,7 @@ def package():
         f'<h3>Equity sticks, talk moves, and LiveSchool</h3><p>{e(GUIDE_LIVE)}</p>'
         f'<h3>Respect and privacy</h3><p>{e(GUIDE_PRIV)}</p>'
         '<h3>When behavior gets in the way</h3><p>Correct privately and briefly, with proximity and the expectation: “Do Now first, then IXL.” Offer a frame instead of an explanation to a student who has not started. Do not hold a student out of the reveal or Morning Meeting to finish the Do Now, and do not use LiveSchool deductions for Level 1 behavior.</p></section>')
-    body = (f'<body><header><p>MATCHBOOK · WEEK {SE_WEEK} · {RANGE.upper()}, 2026</p><h1>{THEME[0]}</h1><div>{e(HEADER_SUB)}</div></header><main>'
+    body = (f'<body><header><p>MATCHBOOK · WEEK {SE_WEEK} · {RANGE.upper()}, {YEAR}</p><h1>{THEME[0]}</h1><div>{e(HEADER_SUB)}</div></header><main>'
             f'<section><h2>Deliver this week</h2>{files}{ember_table()}</section>'
             f'<section><h2>Weekly Videos &amp; Do Now – First 5</h2><strong>Weekly Videos:</strong> <a href="{RELAX_V}">Relax</a><a href="{EXCITE_V}">Excite</a><br/><strong>Do Now – First 5:</strong> <a href="https://canva.link/bhu6ll009tiusud">Relax</a><a href="https://canva.link/jvexkr9edw021uy">Excite</a><br/></section>'
             f'<section><h2>Morning Spark · Week at a glance</h2>{spark_table()}</section>'

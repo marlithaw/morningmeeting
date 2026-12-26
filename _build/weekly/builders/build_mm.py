@@ -343,7 +343,7 @@ def index():
             f'<section class="section"><h2>{CARDS_H}</h2><div class="grid two">{cards}</div></section>'
             '<section class="section"><h2>Keep the learning visible</h2><div class="grid three">'
             + ''.join(f'<article class="card"><h3>{BANDGRADES[b]}</h3><p>Show-Me response cards for the daily think-and-talk, plus the worksheet and take-home card for each day.</p><a class="btn small" href="printables-{b}.html">Open toolkit</a></article>' for b in BANDS)
-            + '</div></section><section class="section"><h2>Prepare for Monday</h2><p>Print the toolkit for your band: one Show-Me card set per student (or use fingers for A and B) and one worksheet page per student for each day. Students complete the top of the page in Practice and take the bottom card home after Commit.</p>'
+            + f'</div></section><section class="section"><h2>Prepare for {DAYS[0][1].split()[0]}</h2><p>Print the toolkit for your band: one Show-Me card set per student (or use fingers for A and B) and one worksheet page per student for each day. Students complete the top of the page in Practice and take the bottom card home after Commit.</p>'
             '<p>Each video button opens the clip on YouTube with captions on and stops at one minute. Online video links require internet; each lesson also works by reading the key message aloud.</p><p><a href="media.html">Weekly media</a></p></section>')
     open(f'{OUT}/index.html', 'w').write(page(THEME[0], '', THEME[0], SUBTITLE, main))
 

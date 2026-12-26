@@ -46,9 +46,9 @@ def build(b, E, W4, OUT, SBL):
         assert a in js, f'Ember template changed: {a[:70]}'
         js = js.replace(a, c)
     r("DN[d][0]+' Oct '+(26+i)+' / '+DN[d][1]", "DN[d][0]+' '+" + json.dumps([E.SHORT[d][0].split(', ')[1] for d in E.SDAYS]) + "[i]")
-    if 'fri' not in E.SDAYS:
+    if list(E.SDAYS) != ['mon', 'tue', 'wed', 'thu', 'fri']:
         r("const DAYS=['mon','tue','wed','thu','fri'];", 'const DAYS=' + json.dumps(E.SDAYS).replace('"', "'").replace(' ', '') + ';')
-        r("let day=DAYS[Math.min(Math.max(new Date().getDay(),1),5)-1];", "let day=DAYS[Math.min(Math.max(new Date().getDay(),1),DAYS.length)-1];")
+        r("let day=DAYS[Math.min(Math.max(new Date().getDay(),1),5)-1];", "let day=(w=>DAYS.includes(w)?w:new Date().getDay()>4?DAYS[DAYS.length-1]:DAYS[0])(['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()]);")
     r("innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`", "innerWidth/1600,innerHeight/900);stage.style.transform=`translate(${(innerWidth-1600*s)/2}px,${innerWidth<innerHeight?0:(innerHeight-900*s)/2}px) scale(${s})`")
     a, z = js.index('function loadVideo(){'), js.index('function setStep(n){')
     js = js[:a] + ('function loadVideo(){ if(videoLoaded)return;const v=EMBER.videos[DAYS.indexOf(day)];const L=document.createElement("a");L.className="pl";L.target="_blank";L.rel="noopener";L.href="https://www.youtube.com/watch?v="+v[0];'

@@ -169,9 +169,16 @@ re-run the checks, merge, then do the live check.
 Spark is sunrise yellow, Morning Meeting is Matchbook red, Ember is dusk, and one strip of light along the bottom shows time and progress on all three.
 
 ```
-MMWEEK=19 python3 _build/weekly/builders/light/build_light.py                      # writes to preview/
-MMWEEK=19 OUTROOT=resources python3 _build/weekly/builders/light/build_light.py    # writes into resources/
+cd _build/weekly/builders; export REPO=<repo path> MMWEEK=19      # writes to preview/; add OUTROOT=resources to publish
+python3 build_mm.py            # unit hub, teacher guide, printables, media page
+python3 light/build_light.py   # every Morning Meeting, Spark, and Ember deck in the One Light design (replaces the build_mm.py lessons)
+python3 build_pkg.py           # Spark/Ember package page, guide, PDFs, and the ZIP, always last
+python3 make_hub.py ../../../index.html ../../../index.html       # when publishing
+python3 ../../hub/build.py; python3 ../../hub/previews.py         # when publishing
 ```
+
+Do not run `build_se.py` for these weeks: it writes the older Spark and Ember design and stops on a week without a Monday.
+`SDAYS`, `MM`, `DAYS`, and `DATE` list only real school days, so a week can start on Tuesday. Each Ember band needs exactly one video, prompt, and bridge per school day.
 
 - **Unchanged:** six phases and their minutes, grade bands, English and Spanish copy, IXL panel at the top right (K–1 and grade 2 read a book),
   dismissal wording, groups, times, and release order. Ember reads those from the approved Week 4 board and stops if that file changes.

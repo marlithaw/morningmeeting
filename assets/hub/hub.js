@@ -78,12 +78,11 @@ function readTab(tabId, kind) {
     const heads = [...table.rows[0].cells].map(c => clean(c.textContent));
     const title = clean($('h2', sec)?.textContent);
     const eyebrow = clean($('h2', sec)?.previousElementSibling?.textContent);
-    const year = (eyebrow.match(/\b20\d\d\b/) || [])[0];
     [...table.rows].slice(1).forEach(row => {
       const cells = [...row.cells].flatMap(c => [c, ...Array(c.colSpan - 1).fill(null)]), first = clean(cells[0].innerText || cells[0].textContent);
       const m = first.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})/i);
       if (!m) return;
-      const mo = MON.indexOf(m[1].toLowerCase()) + 1, key = iso(+year || (mo >= 8 ? 2026 : 2027), mo, +m[2]);
+      const mo = MON.indexOf(m[1].toLowerCase()) + 1, key = iso(mo >= 8 ? 2026 : 2027, mo, +m[2]);
       const col = re => cells[heads.findIndex(h => re.test(h))];
       const fmtCell = cells[heads.indexOf('Format')] ;
       const entry = {

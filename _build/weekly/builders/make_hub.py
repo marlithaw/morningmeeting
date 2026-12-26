@@ -61,10 +61,14 @@ def add_leetee(hub):
 
 import winter
 def winterize(sec):
-    if not getattr(M, 'WINTER', False): return sec
+    if not getattr(M, 'WINTER', False):   # last week's winter band must not carry into an ordinary week
+        return re.sub(r'^(<section aria-labelledby="[^"]+"(?: class="[^"]*")?) style="[^"]*"', r'\1', sec, count=1)
     return re.sub(r'^<section aria-labelledby="([^"]+)"( class="[^"]*")?( style="[^"]*")?', lambda m: f'<section aria-labelledby="{m.group(1)}"{m.group(2) or ""} style="{winter.HUB_SECTION_STYLE};padding:18px"', sec, count=1)
 
+year_of = lambda r: 2026 if r.split()[0] in ('August', 'September', 'October', 'November', 'December') else 2027   # 2026-27 school year
 NW = {3: 'Three', 4: 'Four', 5: 'Five'}[len(SDAYS)]
+DAYNAME = {'mon': 'Monday', 'tue': 'Tuesday', 'wed': 'Wednesday', 'thu': 'Thursday', 'fri': 'Friday'}
+FIRSTDAY = DAYNAME[SDAYS[0]]
 LASTDAY = {'thu': 'Thursday', 'fri': 'Friday', 'wed': 'Wednesday'}[SDAYS[-1]]
 
 def make(hub):
@@ -73,13 +77,14 @@ def make(hub):
     # ---------- Spark ----------
     i, j = section(hub, f'spark-week{PREV_SE}-title'); s = hub[i:j]
     s = s.replace(f'spark-week{PREV_SE}-title', f'spark-week{SE_WEEK}-title').replace(PREV_SE_SLUG, SE).replace(f'week-{PREV_SE}-all-files', f'week-{SE_WEEK}-all-files')
-    s = re.sub(f'Week {PREV_SE} · Four grade bands · (Three|Four|Five) formats · {PREV_SE_RANGE}, 2026', f'Week {SE_WEEK} · Four grade bands · {NW} formats · {RANGE}, 2026', s)
+    s = re.sub(f'Week {PREV_SE} · Four grade bands · (Three|Four|Five) formats · {PREV_SE_RANGE}, 202\\d', f'Week {SE_WEEK} · Four grade bands · {NW} formats · {RANGE}, {year_of(RANGE)}', s)
     s = s.replace(f'>{PREV_THEME[0]}</h2>', f'>{THEME[0]}</h2>')
     s = re.sub(r'(id="spark-week%d-title">[^<]*</h2>\s*<p class="text-sm text-slate-300 mt-2 max-w-2xl">)[^<]*' % SE_WEEK, r'\1' + HUB_SPARK_P, s)
     s = s.replace(f'Morning Spark Week {PREV_SE} - All Files.zip', f'Morning Spark Week {SE_WEEK} - All Files.zip')
     s = re.sub(f'(Three|Four|Five) dated prompts on the {PREV_THEME[0]} theme', f'{NW} dated prompts on the {THEME[0]} theme', s)
-    s = re.sub('Presentation · Monday(, Wednesday, Thursday, Friday| to Friday| to Thursday)', f'Presentation · Monday to {LASTDAY}', s)
-    s = re.sub(r'(Four|Five) dated response pages: a private check-in on Monday, then one page each for (Wednesday, Thursday, and Friday|Tuesday through Friday|Tuesday through Thursday)\.', f'{NW} dated response pages: a private check-in on Monday, then one page each for Tuesday through {LASTDAY}.', s)
+    s = re.sub('Presentation · (?:Mon|Tues|Wednes)day(, Wednesday, Thursday, Friday| to Friday| to Thursday)', f'Presentation · {FIRSTDAY} to {LASTDAY}', s)
+    pages = f'a private check-in on Monday, then one page each for Tuesday through {LASTDAY}' if 'mon' in SDAYS else f'one page each for {FIRSTDAY} through {LASTDAY}'
+    s = re.sub(r'(Three|Four|Five) dated response pages: [^.<]*\.', f'{NW} dated response pages: {pages}.', s)
     s = s.replace(f'- Week {PREV_SE} - {PREV_THEME[0]}.html', f'- Week {SE_WEEK} - {THEME[0]}.html').replace(f'- Week {PREV_SE} - Student Pages.pdf', f'- Week {SE_WEEK} - Student Pages.pdf')
     rows = ''
     for d in SDAYS:
@@ -101,7 +106,7 @@ def make(hub):
     # ---------- Ember ----------
     i, j = section(hub, f'ember-week{PREV_SE}-title'); s = hub[i:j]
     s = s.replace(f'ember-week{PREV_SE}-title', f'ember-week{SE_WEEK}-title').replace(PREV_SE_SLUG, SE).replace(f'week-{PREV_SE}-all-files', f'week-{SE_WEEK}-all-files')
-    s = re.sub(f'Dismissal · Week {PREV_SE} · {PREV_SE_RANGE}, 2026 · Four grade bands · (Four|Five) days', f'Dismissal · Week {SE_WEEK} · {RANGE}, 2026 · Four grade bands · {NW} days' + ('' if 'fri' in SDAYS else ' · No school Friday'), s)
+    s = re.sub(f'Dismissal · Week {PREV_SE} · {PREV_SE_RANGE}, 202\\d · Four grade bands · (Three|Four|Five) days(?: · No school (?:Monday|Friday))?', f'Dismissal · Week {SE_WEEK} · {RANGE}, {year_of(RANGE)} · Four grade bands · {NW} days' + ('' if 'fri' in SDAYS else ' · No school Friday') + ('' if 'mon' in SDAYS else ' · No school Monday'), s)
     s = re.sub(r'(<i class="fa-solid fa-fire-flame-curved mr-2" style="color:#E3602A"></i>)' + PREV_THEME[0], r'\1' + THEME[0], s)
     rows = ''
     for k, d in enumerate(SDAYS):
@@ -129,7 +134,7 @@ def make(hub):
     assert PREV_START not in s and PREV_ROW + '<' not in s and f'>{e(PREV_FIRST_TITLE)}<' not in s, 'mm leftovers'
     s = winterize(s)
     hub = hub[:i] + s + hub[i:]
-    hub = re.sub(r'(<p class="text-\[var\(--slate\)\] text-lg">)Week ' + str(PREV_MM) + ' · ' + re.escape(PREV_MM_DATES.replace(', 2026', '')) + r':[^<]*', lambda m: m.group(1) + f'Week {M.WEEK} · {M.DATES.replace(", 2026", "")}: {M.THEME[0]}. {M.HUB_INTRO}', hub, count=1)
+    hub = re.sub(r'(<p class="text-\[var\(--slate\)\] text-lg">)Week ' + str(PREV_MM) + ' · ' + re.escape(re.sub(r', 202\d', '', PREV_MM_DATES)) + r':[^<]*', lambda m: m.group(1) + f'Week {M.WEEK} · {M.DATES.rsplit(",", 1)[0]}: {M.THEME[0]}. {M.HUB_INTRO}', hub, count=1)
     return add_leetee(hub)
 
 if __name__ == '__main__':

@@ -242,7 +242,7 @@ SBL = E.SBL
 def ixl_snap():
     p = f'{REPO}/resources/spark-ember/{E.SE_SLUG}/ixl-week-{E.IXL_WEEK}-source.json'
     if os.path.exists(p): return json.load(open(p))
-    p = os.environ.get('IXL_JSON', '')
+    p = os.environ.get('IXL_JSON', '/home/claude/Matchbook_Learning_IXL/public/ixl-data.json')
     if os.path.exists(p):
         full = json.load(open(p)); return {s: {g: {str(E.IXL_WEEK): w.get(str(E.IXL_WEEK), {})} for g, w in full[s].items()} for s in ('math', 'ela')}
     print('WARN: no IXL source for week', E.IXL_WEEK); return {'math': {}, 'ela': {}}
@@ -326,31 +326,35 @@ def spark(band):
             s(d, 'handoff', 'Time for Friday Cypher', 'Time for Friday Cypher. Safe. Respectful. Responsible.', 'Es hora del Cypher del viernes. Seguros. Respetuosos. Responsables.',
               f'<svg class="art" viewBox="0 0 800 800" aria-hidden="true">{mic}</svg><div class="txt"><h2>Time for Friday Cypher<span class="es" lang="es">Es hora del Cypher del viernes</span></h2><p>{two(("Safe. Respectful. Responsible.", "Seguros. Respetuosos. Responsables."))}</p></div>', 'on2 red', 0, note('Hand-off', 'Report to the hallway when the announcement is made.', 'Leave this up until your class is called.'))
     # Monday
-    en, es, body = monday(band); s('mon', 'do', 'Check-In', en, es, body, 'ci', 0, nt('mon', 'do'))
-    r = E.MON_REV[band]; hud = photo(PIC[('mon', band)], 'full') if ('mon', band) in PIC else clean(art2.svg(ART.HUDDLE(), label=E.HUDDLE_LAB))
-    s('mon', 'reveal', 'Check-In reveal', f'{r[0]} {E.BARS["mon"][band][0]}', f'{r[1]} {E.BARS["mon"][band][1]}', frame('mon', hud, rev(r), bar('mon')), 'sp rv', 0, nt('mon', 'reveal')); hand('mon')
+    if 'mon' in E.SDAYS:
+        en, es, body = monday(band); s('mon', 'do', 'Check-In', en, es, body, 'ci', 0, nt('mon', 'do'))
+        r = E.MON_REV[band]; hud = photo(PIC[('mon', band)], 'full') if ('mon', band) in PIC else clean(art2.svg(ART.HUDDLE(), label=E.HUDDLE_LAB))
+        s('mon', 'reveal', 'Check-In reveal', f'{r[0]} {E.BARS["mon"][band][0]}', f'{r[1]} {E.BARS["mon"][band][1]}', frame('mon', hud, rev(r), bar('mon')), 'sp rv', 0, nt('mon', 'reveal')); hand('mon')
     # Tuesday, Friday
-    for d, D0, R0, scene, lab in (('tue', E.TUE_DO[band], E.TUE_REV[band], lambda: ART.TUE[band](), E.TUE_LAB[band]),):
-        sc = photo(PIC[(d, band)], 'full') if (d, band) in PIC else clean(art2.svg(scene(), label=a(lab)))
-        s(d, 'do', FMT[d][0], *D0, frame(d, sc, ask(D0, d), name(d)), 'sp', 0, nt(d, 'do'))
-        s(d, 'reveal', FMT[d][0] + ' reveal', f'{R0[0]} {E.BARS[d][band][0]}', f'{R0[1]} {E.BARS[d][band][1]}', frame(d, sc, rev(R0), bar(d)), 'sp rv', 0, nt(d, 'reveal')); hand(d)
+    if 'tue' in E.SDAYS:
+        for d, D0, R0, scene, lab in (('tue', E.TUE_DO[band], E.TUE_REV[band], lambda: ART.TUE[band](), E.TUE_LAB[band]),):
+            sc = photo(PIC[(d, band)], 'full') if (d, band) in PIC else clean(art2.svg(scene(), label=a(lab)))
+            s(d, 'do', FMT[d][0], *D0, frame(d, sc, ask(D0, d), name(d)), 'sp', 0, nt(d, 'do'))
+            s(d, 'reveal', FMT[d][0] + ' reveal', f'{R0[0]} {E.BARS[d][band][0]}', f'{R0[1]} {E.BARS[d][band][1]}', frame(d, sc, rev(R0), bar(d)), 'sp rv', 0, nt(d, 'reveal')); hand(d)
     # Wednesday
-    z = lambda: f'<svg xmlns="http://www.w3.org/2000/svg" data-zoom data-from="{E.WED_FROM[band]}" data-to="0 0 900 560" viewBox="{E.WED_FROM[band]}" role="img" aria-label="{a(E.SCENE_LAB[band])}">{ART.WED[band]()}</svg>'
-    if ('wed', band) in PIC: nm, box = PIC[('wed', band)]; ph = photo(nm); z = lambda: f'<svg xmlns="http://www.w3.org/2000/svg" data-zoom data-from="{box}" data-to="0 0 1234 768" viewBox="{box}" role="img" aria-label="{a(E.SCENE_LAB[band])}"><image href="shared/{nm}.jpg" x="-71" width="1376" height="768"/></svg>'
-    D0, R0 = E.WED_DO[band], E.WED_REV[band]
-    s('wed', 'do', 'Zoom In', *D0, frame('wed', z(), ask(D0, 'wed'), name('wed')), 'sp', 0, nt('wed', 'do'))
-    wait = f'<div class="q sun" data-show="0"><span class="en">Watch for new clues.</span><span class="es" lang="es">Busca pistas nuevas.</span></div>'
-    s('wed', 'reveal', 'Zoom In reveal', f'{R0[0]} {E.BARS["wed"][band][0]}', f'{R0[1]} {E.BARS["wed"][band][1]}', frame('wed', z() + '<button class="replay">Zoom again · Otra vez</button>', wait + rev(R0, ' data-show="1-9"'), bar('wed')), 'sp rv', 1, nt('wed', 'reveal')); hand('wed')
+    if 'wed' in E.SDAYS:
+        z = lambda: f'<svg xmlns="http://www.w3.org/2000/svg" data-zoom data-from="{E.WED_FROM[band]}" data-to="0 0 900 560" viewBox="{E.WED_FROM[band]}" role="img" aria-label="{a(E.SCENE_LAB[band])}">{ART.WED[band]()}</svg>'
+        if ('wed', band) in PIC: nm, box = PIC[('wed', band)]; ph = photo(nm); z = lambda: f'<svg xmlns="http://www.w3.org/2000/svg" data-zoom data-from="{box}" data-to="0 0 1234 768" viewBox="{box}" role="img" aria-label="{a(E.SCENE_LAB[band])}"><image href="shared/{nm}.jpg" x="-71" width="1376" height="768"/></svg>'
+        D0, R0 = E.WED_DO[band], E.WED_REV[band]
+        s('wed', 'do', 'Zoom In', *D0, frame('wed', z(), ask(D0, 'wed'), name('wed')), 'sp', 0, nt('wed', 'do'))
+        wait = f'<div class="q sun" data-show="0"><span class="en">Watch for new clues.</span><span class="es" lang="es">Busca pistas nuevas.</span></div>'
+        s('wed', 'reveal', 'Zoom In reveal', f'{R0[0]} {E.BARS["wed"][band][0]}', f'{R0[1]} {E.BARS["wed"][band][1]}', frame('wed', z() + '<button class="replay">Zoom again · Otra vez</button>', wait + rev(R0, ' data-show="1-9"'), bar('wed')), 'sp rv', 1, nt('wed', 'reveal')); hand('wed')
     # Thursday
-    lbs = P.WYR.get(band) or [(x, '') for x in re.findall(r'Choice [AB]: (.*?)\.', E.WYR_LAB[band])]
-    raw = re.sub(r'(<rect width="410" height="500" rx="22") fill="#fff" stroke="[^"]*" stroke-width="5"/>', r'\1 fill="none"/>', ART.WYR(band))
-    raw = re.sub(r'<rect width="900" height="560" fill="#F2E7CC"/>', '', raw); raw = re.sub(r'<circle cx="46" cy="46" r="30"[^>]*/><text.*?</text>', '', raw); raw = re.sub(r'<rect x="20" y="410" width="370" height="70"[^>]*/><text.*?</text>', '', raw)
-    raw = re.sub(r'<text x="205" y="1[0-4]0".*?</text>', '', raw)
-    hv = '<div class="halves">' + ''.join(f'<div class="{bg}"><span class="ltr">{L}</span><svg viewBox="{x} 130 330 320" aria-hidden="true">{raw}</svg><div class="w"><span class="d">{e(t[0])}</span><span class="es" lang="es">{e(t[1])}</span></div></div>' for L, x, t, bg in (('A', 70, lbs[0], 'sun'), ('B', 500, lbs[1], 'sky'))) + '</div>'
-    D0, R0 = E.THU[band], E.THU_REV[band]
-    s('thu', 'do', 'Would You Rather', *D0, frame('thu', hv, ask(D0, 'thu'), name('thu')), 'sp wyr', 0, nt('thu', 'do'))
-    vote = '<div class="vote"><button aria-label="Vote for A"><em>A</em><span>0</span><small>Tap to vote</small></button><button aria-label="Vote for B"><em>B</em><span>0</span><small lang="es">Toca para votar</small></button></div>'
-    s('thu', 'reveal', 'Would You Rather reveal', f'{R0[0]} {E.BARS["thu"][band][0]}', f'{R0[1]} {E.BARS["thu"][band][1]}', frame('thu', hv, vote + f'<div class="q" data-fit style="margin-top:168px">{two(R0)}</div>', bar('thu')), 'sp rv', 0, nt('thu', 'reveal')); hand('thu')
+    if 'thu' in E.SDAYS:
+        lbs = P.WYR.get(band) or [(x, '') for x in re.findall(r'Choice [AB]: (.*?)\.', E.WYR_LAB[band])]
+        raw = re.sub(r'(<rect width="410" height="500" rx="22") fill="#fff" stroke="[^"]*" stroke-width="5"/>', r'\1 fill="none"/>', ART.WYR(band))
+        raw = re.sub(r'<rect width="900" height="560" fill="#F2E7CC"/>', '', raw); raw = re.sub(r'<circle cx="46" cy="46" r="30"[^>]*/><text.*?</text>', '', raw); raw = re.sub(r'<rect x="20" y="410" width="370" height="70"[^>]*/><text.*?</text>', '', raw)
+        raw = re.sub(r'<text x="205" y="1[0-4]0".*?</text>', '', raw)
+        hv = '<div class="halves">' + ''.join(f'<div class="{bg}"><span class="ltr">{L}</span><svg viewBox="{x} 130 330 320" aria-hidden="true">{raw}</svg><div class="w"><span class="d">{e(t[0])}</span><span class="es" lang="es">{e(t[1])}</span></div></div>' for L, x, t, bg in (('A', 70, lbs[0], 'sun'), ('B', 500, lbs[1], 'sky'))) + '</div>'
+        D0, R0 = E.THU[band], E.THU_REV[band]
+        s('thu', 'do', 'Would You Rather', *D0, frame('thu', hv, ask(D0, 'thu'), name('thu')), 'sp wyr', 0, nt('thu', 'do'))
+        vote = '<div class="vote"><button aria-label="Vote for A"><em>A</em><span>0</span><small>Tap to vote</small></button><button aria-label="Vote for B"><em>B</em><span>0</span><small lang="es">Toca para votar</small></button></div>'
+        s('thu', 'reveal', 'Would You Rather reveal', f'{R0[0]} {E.BARS["thu"][band][0]}', f'{R0[1]} {E.BARS["thu"][band][1]}', frame('thu', hv, vote + f'<div class="q" data-fit style="margin-top:168px">{two(R0)}</div>', bar('thu')), 'sp rv', 0, nt('thu', 'reveal')); hand('thu')
     # Friday
     if 'fri' in E.SDAYS:
         do, rv = E.FRI[band]; low = band in ('k1', '23')
@@ -372,9 +376,15 @@ if __name__ == '__main__':
     os.makedirs(SEOUT, exist_ok=True); shared(SEOUT)
     for b in E.SBANDS: spark(b)
     import ember_light
-    os.makedirs(f'{ROOT}/breathing', exist_ok=True)
-    for f in os.listdir(f'{REPO}/resources/breathing'):
-        if not os.path.exists(f'{ROOT}/breathing/{f}'): shutil.copy(f'{REPO}/resources/breathing/{f}', f'{ROOT}/breathing/{f}')
+    draft = os.path.basename(ROOT) == 'preview'
+    if not draft:
+        os.makedirs(f'{ROOT}/breathing', exist_ok=True)
+        for f in os.listdir(f'{REPO}/resources/breathing'):
+            if not os.path.exists(f'{ROOT}/breathing/{f}'): shutil.copy(f'{REPO}/resources/breathing/{f}', f'{ROOT}/breathing/{f}')
     for b in E.SBANDS: ember_light.build(b, E, W4, SEOUT, SBL)
+    if draft:   # drafts borrow the published films and toolkit instead of copying them
+        for f in [f'{o}/{n}' for o in (MMOUT, SEOUT) for n in os.listdir(o) if re.match(r'(lesson|morning-spark|ember)-.*\.html$', n)]:
+            t = open(f, encoding='utf-8').read(); u = t.replace('../breathing/', '../../resources/breathing/').replace('../k2-behavior-toolkit/', '../../resources/k2-behavior-toolkit/')
+            if u != t: open(f, 'w', encoding='utf-8').write(u)
     json.dump(SNAP, open(f'{SEOUT}/ixl-week-{E.IXL_WEEK}-source.json', 'w'), ensure_ascii=False, indent=1)
     print('One Light built:', MMOUT, SEOUT)
