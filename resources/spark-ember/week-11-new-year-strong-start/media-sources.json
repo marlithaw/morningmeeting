@@ -1,0 +1,103 @@
+{
+ "videos": {
+  "commonandcolbi": [
+   "_mZbzDOpylA",
+   "Common and Colbie Caillat Sing “Belly Breathe” with Elmo",
+   "Sesame Street"
+  ],
+  "elmofeelsproud": [
+   "_BQYzXL2tHE",
+   "Elmo Feels Proud",
+   "Sesame Street"
+  ],
+  "hearttoheartwi": [
+   "kGAuaY5Dexs",
+   "Heart to Heart with Wes and Elijah",
+   "Sesame Street and Kohl’s"
+  ],
+  "whatiamwithwil": [
+   "cyVzjoj96vs",
+   "What I Am, with will.i.am",
+   "Sesame Street"
+  ],
+  "swirling": [
+   "ixeuFRqzlNk",
+   "Swirling",
+   "GoNoodle"
+  ],
+  "bigfeelingsher": [
+   "lXPzyQpTj50",
+   "Big Feelings: Here for Each Other",
+   "Sesame Street"
+  ],
+  "greatnesslieso": [
+   "ritwlNtHNrY",
+   "Greatness Lies on the Other Side of Sleep, with LeBron James",
+   "Calm"
+  ],
+  "minimeditation": [
+   "c1Ndym-IsQg",
+   "Mini Meditation: Let Go of Stress",
+   "Headspace"
+  ],
+  "apeptalkfromki": [
+   "l-gQLqv9f4o",
+   "A Pep Talk from Kid President to You",
+   "SoulPancake"
+  ],
+  "thecalmforyour": [
+   "Oum3rCh81kI",
+   "The Calm for Your Storm, with LeBron James",
+   "Calm"
+  ],
+  "resetdecompres": [
+   "QHkXvPq2pQE",
+   "Reset: Decompress Your Body and Mind",
+   "Headspace"
+  ],
+  "feelingoverwhe": [
+   "HrZT-KxWc-U",
+   "Feeling Overwhelmed? Try This Quick Meditation",
+   "Headspace"
+  ],
+  "aguidedmeditat": [
+   "t20y5mOCabI",
+   "A Guided Meditation with Naomi Osaka",
+   "Modern Health"
+  ]
+ },
+ "daily_sequence": {
+  "k1": [
+   "commonandcolbi",
+   "elmofeelsproud",
+   "hearttoheartwi",
+   "whatiamwithwil"
+  ],
+  "23": [
+   "hearttoheartwi",
+   "swirling",
+   "commonandcolbi",
+   "bigfeelingsher"
+  ],
+  "45": [
+   "greatnesslieso",
+   "minimeditation",
+   "apeptalkfromki",
+   "thecalmforyour"
+  ],
+  "68": [
+   "resetdecompres",
+   "greatnesslieso",
+   "feelingoverwhe",
+   "aguidedmeditat"
+  ]
+ },
+ "school_days": [
+  "tue",
+  "wed",
+  "thu",
+  "fri"
+ ],
+ "photo_credits": [],
+ "review_note": "Seven Ember clips are new this week. Others return from earlier weeks. Three clips play in two bands on different days. School days are Tuesday to Friday."
+}
