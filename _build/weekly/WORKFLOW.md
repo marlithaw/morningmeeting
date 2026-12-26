@@ -63,8 +63,11 @@ Lesson standard (Weeks 10 and 11): a Welcome ready screen, then six phases total
 Regulate 2 · Orient 2 · Connect 3 (See It 2 + Name It 1) · Practice 3 · Commit 3 · Transition 2. Use the Week 11
 screen eyebrow `Week N · <Day Month D> · <Phase> · <time>`. Every screen has presenter notes: script, model or worked
 response, look for, access supports. Each deck links back to the unit hub, its teacher-guide anchor, and its printable,
-and its Welcome slide opens that band's own First Five film (`OPENERS` in `builders/build_mm.py`; files in `resources/first-five/`).
-A band without its own film opens with the original. The originals (Relax and Excite) stay linked on every page.
+and its Welcome slide plays that band's good morning video on the slide (`resources/good-morning/week-N/lesson-D-{k-2,3-5,6-8}.mp4`).
+A good morning video reviews that week's expectations with no countdown and ends on that day's focus. New videos are made and
+approved outside the Friday build: add the `week-N` folder and a section on `resources/good-morning/index.html`. A week without its own folder
+reuses the newest earlier videos. In each daily hub row, link the three videos with `data-bands="K-2"`, `"3-5"` and `"6-8"`.
+First Five videos (countdowns, for the start of any class) and the originals (Relax and Excite) stay linked on every page.
 
 ## 3. Spark/Ember package (`resources/spark-ember/week-M-slug/`)
 

@@ -11,11 +11,19 @@ OUT = f'{REPO}/{os.environ.get("OUTROOT", "preview")}/{SLUG}'
 import winter
 WIN = globals().get('WINTER', False)
 FIRST5 = 'https://canva.link/bhu6ll009tiusud'
-# The opening video for each band (resources/first-five/). A band without its own film opens with the original.
-# Add a band here as (file, title) and every new week picks it up. The originals stay linked on every page.
+# Countdown videos for the start of any class (resources/first-five/), linked beside the originals.
 OPENERS = {'35': ('chain-reaction-3-5.mp4', 'Chain Reaction'), '68': ('sixty-6-8.mp4', 'Sixty')}
 BANDNAME = {'k2': 'K–2', '35': '3–5', '68': '6–8'}
-def opener(band): return '../first-five/' + OPENERS[band][0] if band in OPENERS else FIRST5
+# The good morning video on each Welcome slide: resources/good-morning/week-N/lesson-D-{k-2,3-5,6-8}.mp4.
+# Drop a new week-N folder in and that week uses it; a week without its own folder reuses the newest earlier one.
+MORNING = {'k2': 'k-2', '35': '3-5', '68': '6-8'}
+def opener(band, day=1):
+    import glob, re
+    n = int(re.search(r'week-(\d+)', SLUG).group(1)); root = f'{REPO}/resources/good-morning'
+    for w in sorted((int(re.search(r'week-(\d+)$', p).group(1)) for p in glob.glob(root + '/week-*')), reverse=True):
+        for d in (day, 1):
+            if w <= n and os.path.exists(f'{root}/week-{w}/lesson-{d}-{MORNING[band]}.mp4'): return f'../good-morning/week-{w}/lesson-{d}-{MORNING[band]}.mp4'
+    return FIRST5
 def opener_links(base='../first-five/', sep='', cls=''):
     return ''.join(f'<a{cls} href="{base}{f}" target="_blank" rel="noopener">{"▶ " if cls else ""}{BANDNAME[b]} · {t}</a>{sep}' for b, (f, t) in OPENERS.items())
 RELAX_V = 'https://marlithaw.github.io/CC-Teacher_Edition/resources/videos/relax.mp4'
@@ -91,7 +99,7 @@ def notes_for(day, band):
     vt, vc = X['video'][1], X['video'][2]
     w = X['watch'][0]
     out = []
-    out.append(('Welcome · ready screen', f'Say: “Good morning. {D["welcome"][0]} Today’s focus is {title}.” Use the usual greeting. {"Play the winter break party video as the opener before the timed meeting." if WIN else "The recurring First 5 video may play before the timed meeting."} {D["ground"]}'))
+    out.append(('Welcome · ready screen', f'Say: “Good morning. {D["welcome"][0]} Today’s focus is {title}.” Use the usual greeting. {"Play the winter break party video as the opener before the timed meeting." if WIN else "Play the good morning video first; in the slides it plays in place and returns here when it ends."} {D["ground"]}'))
     out.append(('Regulate · 2:00', f'Say: “Let’s get our bodies ready to learn together. Breathe in slowly. Breathe out slowly.” Model three comfortable breaths. Students may breathe, look at the slide, or rest their hands; no one has to close their eyes. Then read the third card aloud: “{D["reg3"][0]}.” Keep individual supports such as fidgets, seats, and visual schedules available as usual.'))
     rep = 'Have students repeat each label with a hand motion.' if band == 'k2' else 'Ask students to read the goal with you.'
     out.append(('Orient · 2:00', f'Say: “Today’s goal: {X["target"][0]}” Point to each picture and read its label. {rep} Check for understanding with an equity stick: “{n1}, which picture shows something you could do today?” Accept pointing. Say: “Yes. We will practice that right now.”'))
@@ -115,7 +123,7 @@ def lesson(day, band):
     S = []
     # 1 Welcome
     body = (f'<h1>{e(title_en)}{es(title_es)}</h1><p class="lede">{e(D["welcome"][0])}{es(D["welcome"][1])}</p>'
-            f'<div class="titlerow">{img(D["hero"], "hero-img icon")}' + (f'<a class="vid" target="_blank" rel="noopener" href="{PARTY[band]}">▶ Winter Break Party</a>' if WIN else f'<a class="vid" target="_blank" rel="noopener" href="{opener(band)}">▶ Watch the First 5</a>') + '</div>')
+            f'<div class="titlerow">{img(D["hero"], "hero-img icon")}' + (f'<a class="vid" target="_blank" rel="noopener" href="{PARTY[band]}">▶ Winter Break Party</a>' if WIN else f'<a class="vid" target="_blank" rel="noopener" href="{opener(band, lnum)}">▶ Good morning video</a>') + '</div>')
     S.append(slide('red', band, f'Welcome: {title_en}', f'{title_en}. {D["welcome"][0]}', f'{title_es}. {D["welcome"][1]}', eb('Welcome · ready screen'), body, day, 1))
     # 2 Regulate
     r3 = D['reg3']
@@ -330,9 +338,9 @@ def page(title, kicker_sub, h1, sub, main):
 
 REC = ('<section class="section" id="weekly-videos"><h2>Weekly Videos &amp; Do Now – First 5</h2><div class="grid two"><article class="card"><div class="meta">Weekly Videos</div><h3>Relax &amp; Excite</h3><div class="actions">'
        f'<a class="btn small " href="{RELAX_V}" target="_blank" rel="noopener">▶ Relax</a><a class="btn small yellow" href="{EXCITE_V}" target="_blank" rel="noopener">▶ Excite</a></div></article>'
-       '<article class="card"><div class="meta">Do Now – First 5</div><h3>Opening videos</h3><div class="actions">' + opener_links(cls=' class="btn small "') +
+       '<article class="card"><div class="meta">Do Now – First 5</div><h3>Opening videos</h3><div class="actions"><a class="btn small yellow" href="../good-morning/index.html" target="_blank" rel="noopener">▶ Good Morning Videos</a>' + opener_links(cls=' class="btn small "') +
        f'<a class="btn small " href="{FIRST5}" target="_blank" rel="noopener">▶ Relax</a><a class="btn small yellow" href="{F5_EXCITE}" target="_blank" rel="noopener">▶ Excite</a></div></article></div></section>')
-RECROW = f'<h4>Weekly Videos</h4><a href="{RELAX_V}">Relax</a> · <a href="{EXCITE_V}">Excite</a><h4>Do Now – First 5</h4>{opener_links(sep=" · ")}<a href="{FIRST5}">Relax</a> · <a href="{F5_EXCITE}">Excite</a>'
+RECROW = f'<h4>Weekly Videos</h4><a href="{RELAX_V}">Relax</a> · <a href="{EXCITE_V}">Excite</a><h4>Good Morning Videos</h4><a href="../good-morning/index.html">By lesson and grade band</a><h4>Do Now – First 5</h4>{opener_links(sep=" · ")}<a href="{FIRST5}">Relax</a> · <a href="{F5_EXCITE}">Excite</a>'
 
 def index():
     cards = ''

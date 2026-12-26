@@ -143,7 +143,7 @@ def mm_lesson(day, band):
         art = '<svg viewBox="0 0 860 812" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><rect x="0" width="287" height="812" fill="#FFD34E"/><rect x="287" width="287" height="812" fill="#1D1817"/><rect x="574" width="286" height="812" fill="#BFE4F6"/>' + \
               ''.join(f'<svg x="{i*287}" width="{287 if i<2 else 286}" height="812" viewBox="{150+(i-1)*14} 0 {340} {962}" preserveAspectRatio="xMidYMax slice"><g transform="translate(-60,190) scale(1.2)">{rig.bust(*w, x)}</g></svg>' for i, (w, x) in enumerate(zip(who, ('smile', 'flat', 'smile')))) + '</svg>'
     body = (f'<div class="art">{art}</div><div class="txt" data-fit><h1>{two(T)}</h1><p>{two(D["welcome"])}</p>'
-            f'<a class="pill" target="_blank" rel="noopener" href="{M.opener(band)}">{PLAY}Watch the First 5</a></div>')
+            f'<a class="pill" data-film target="_blank" rel="noopener" href="{M.opener(band, day)}">{PLAY}Good morning video</a></div>')
     s('Welcome', 0, f'Welcome: {T[0]}', f'{T[0]}. {D["welcome"][0]}', f'{T[1]}. {D["welcome"][1]}', body, 'hello red')
     # Regulate
     r3 = D['reg3']

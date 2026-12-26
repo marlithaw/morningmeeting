@@ -239,7 +239,7 @@ function card(kind, k, d) {
     if (!cell) return [];
     const mine = $$('a[data-bands]', cell).filter(x => covers(band(x.dataset.bands), grade)), old = $$('a:not([data-bands])', cell);
     const row = (list, name, ic, say) => list.length && el('li', { cls: 'pair' }, icon(ic), el('span', {}, name), list.map(x => el('a', { href: href(x), target: '_blank', rel: 'noopener', 'aria-label': say + ' ' + clean(x.textContent) }, clean(x.textContent.replace(/^.*·/, '')))));
-    return [row(mine, 'First 5', 'hourglass-start', 'First 5'), row(old, mine.length ? 'Original First 5' : 'First 5', mine.length ? 'clock-rotate-left' : 'hourglass-start', 'Original First 5')].filter(Boolean);
+    return [row(mine, 'Good morning video', 'play', 'Good morning video'), row(old, 'First 5', 'hourglass-start', 'First 5')].filter(Boolean);
   };
   return box(e.lesson, 'Six phases, 15 minutes.', btn('Present the lesson', 'play', href(a)), [
     g && line('Script for this lesson', 'book-open', g),

@@ -33,8 +33,8 @@ RECURRING = {
     'Do Now – First 5 · Excite': 'https://canva.link/jvexkr9edw021uy',
 }
 MM_BANDS = ['k2', '35', '68']
-# The opening video on each band's Welcome slide (keep in step with OPENERS in builders/build_mm.py). Bands not listed open with the original.
-OPENERS = {'35': 'first-five/chain-reaction-3-5.mp4', '68': 'first-five/sixty-6-8.mp4'}
+# The good morning video on each band's Welcome slide: resources/good-morning/week-N/lesson-D-{band}.mp4
+MORNING = {'k2': 'k-2', '35': '3-5', '68': '6-8'}
 SE_BANDS = ['k1', '23', '45', '68']
 SE_BAND_LABELS = ['K–1', '2–3', '4–5', '6–8']
 PHASES = ['Regulate', 'Orient', 'Connect', 'Practice', 'Commit', 'Transition']
@@ -293,9 +293,13 @@ def check_mm(n, hub):
     if unit_bands != sorted(MM_BANDS):
         warn('%s: deck bands %s differ from the K–2 / 3–5 / 6–8 set used since Week 10' % (label, ', '.join(unit_bands)))
     if n >= 19:
-        for b, u in OPENERS.items():
-            off = [p.name for p in sorted(folder.glob('lesson-*-%s.html' % b)) if 'First 5' in p.read_text(encoding='utf-8') and u not in p.read_text(encoding='utf-8')]
-            (fail if off or u not in sec else ok)('%s: %s opens with its own First Five film%s' % (label, b, ' MISSING in ' + (', '.join(off) or 'hub') if off or u not in sec else ''))
+        for b, u in MORNING.items():
+            off = []
+            for p in sorted(folder.glob('lesson-*-%s.html' % b)):
+                m = re.search(r'data-film[^>]*href="\.\./(good-morning/week-\d+/lesson-\d+-%s\.mp4)"' % u, p.read_text(encoding='utf-8'))
+                if not m or not (folder.parent / m.group(1)).exists():
+                    off.append(p.name)
+            (fail if off or '/lesson-1-%s.mp4' % u not in sec else ok)('%s: %s opens with its good morning video%s' % (label, b, ' MISSING in ' + (', '.join(off) or 'hub') if off or '/lesson-1-%s.mp4' % u not in sec else ''))
     menu = rows(first_table(sec))
     if sec and not menu:
         fail('%s: hub section has no daily menu rows' % label)

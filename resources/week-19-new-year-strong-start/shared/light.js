@@ -133,6 +133,13 @@ $$('.vid .play').forEach(a => a.addEventListener('click', e => { if (!embeds) re
   f.src = a.dataset.embed; f.title = a.getAttribute('aria-label'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; v.append(f); s.classList.add('theater'); paused = false;
   const end = () => { f.remove(); s.classList.remove('theater') }; onLeave(end) }));
 
+/* ---- the good morning video fills the slide, then hands back to it */
+$$('.pill[data-film]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const s = a.closest('.s'); if ($('video.film', s)) return; const v = document.createElement('video');
+  const end = () => { v.pause(); v.remove() }; v.className = 'film'; v.controls = true; v.playsInline = true; v.src = a.href; v.setAttribute('aria-label', 'Good morning video');
+  v.onended = end; v.onerror = () => { if (v.isConnected) { end(); open(a.href, '_blank', 'noopener') } }; v.onclick = e => e.stopPropagation();
+  v.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); e.stopPropagation(); v.paused ? v.play() : v.pause() } else if (e.key === 'Escape') { e.stopPropagation(); end() } };
+  s.append(v); onLeave(end); v.play().catch(() => {}); v.tabIndex = 0; v.focus() }));
+
 /* ---- touch: light a word, choose A or B, build the sentence, vote */
 $$('.goal .r button').forEach(b => b.onclick = () => b.classList.toggle('lit'));
 $$('.ab button').forEach(b => b.onclick = () => { beat = Math.max(beat, 2); paint(); tell() });
