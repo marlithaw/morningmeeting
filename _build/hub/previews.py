@@ -32,6 +32,7 @@ def decks():
 
 # Clean picture: no presenter controls, and a play mark where a web video would load.
 CLEAN = """() => {
+  document.querySelectorAll('.s.on:not([aria-label*="· Share"]) [data-show].off').forEach(n => { if (/^\\d+-?$/.test(n.dataset.show)) n.classList.remove('off'); });
   document.querySelectorAll('nav').forEach(n => { if (getComputedStyle(n).position === 'fixed') n.style.visibility = 'hidden'; });
   document.querySelectorAll('iframe').forEach(f => { if (f.offsetWidth < 200) return;
     const d = document.createElement('div'); d.style.cssText = `width:${f.offsetWidth}px;height:${f.offsetHeight}px;display:grid;place-items:center;background:#211C19;border-radius:inherit`;
@@ -69,7 +70,7 @@ def main():
             pg.goto('about:blank')
             pg.goto(url, wait_until='load')
             if '#' not in d:
-                n = pg.evaluate("() => { const s = [...document.querySelectorAll('section.slide')]; const i = s.findIndex(x => x.classList.contains('look') || /· Look/.test(x.getAttribute('aria-label') || '')); return i < 0 ? 1 : i + 1; }")
+                n = pg.evaluate("() => { const s = [...document.querySelectorAll('section.slide, section.s')]; const share = s.findIndex(x => x.matches('.s') && /· Share/.test(x.getAttribute('aria-label') || '')); if (share >= 0) return share + 1; const i = s.findIndex(x => x.classList.contains('look') || /· Look/.test(x.getAttribute('aria-label') || '')); return i < 0 ? 1 : i + 1; }")
                 pg.goto('about:blank'); pg.goto(f'{url}#{n}', wait_until='load')
             pg.evaluate(CLEAN)
             pg.wait_for_timeout(250)

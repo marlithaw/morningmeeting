@@ -56,7 +56,7 @@ def cool_plan():
     b.append(f'<rect x="620" y="70" width="70" height="300" rx="35" fill="#fff" stroke="{INK}" stroke-width="5"/>'
              f'<circle cx="655" cy="390" r="48" fill="{RED}" stroke="{INK}" stroke-width="5"/><rect x="638" y="200" width="34" height="180" fill="{RED}"/>'
              + text(760, 120, 'HOT', 26, RED) + text(760, 230, 'WARM', 26, ORNG) + text(760, 340, 'COOL', 26, BLUE))
-    b.append(kid(800, 500, .75, skin=2, top=TEAL, hair='fade', pose='point', flip=True))
+    b.append(kid(812, 505, .6, skin=2, top=TEAL, hair='fade', pose='point', flip=True))
     return ''.join(b)
 
 
