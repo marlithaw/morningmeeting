@@ -64,7 +64,8 @@ Regulate 2 · Orient 2 · Connect 3 (See It 2 + Name It 1) · Practice 3 · Comm
 screen eyebrow `Week N · <Day Month D> · <Phase> · <time>`. Every screen has presenter notes: script, model or worked
 response, look for, access supports. Each deck links back to the unit hub, its teacher-guide anchor, and its printable,
 and its Welcome slide plays that band's good morning video on the slide (`resources/good-morning/week-N/lesson-D-{k-2,3-5,6-8}.mp4`).
-A good morning video reviews that week's expectations with no countdown and ends on that day's focus. New videos are made and
+A good morning video reviews that week's expectations with no countdown. Each band gets a new video every day, not one video
+with a new ending, and each day picks up where the day before stopped (Week 19: I start, I take one step, We rise together). New videos are made and
 approved outside the Friday build: add the `week-N` folder and a section on `resources/good-morning/index.html`. A week without its own folder
 reuses the newest earlier videos. In each daily hub row, link the three videos with `data-bands="K-2"`, `"3-5"` and `"6-8"`.
 First Five videos (countdowns, for the start of any class) and the originals (Relax and Excite) stay linked on every page.
